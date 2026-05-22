@@ -1,6 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import type { Request, Response, NextFunction } from "express";
+import expressFactory, {
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import corsMw from "cors";
+import bodyParserMw from "body-parser";
+import sessionMw from "express-session";
 import type { Database, IAppConfig } from "./config/IAppConfig";
 import { DambaIO, DambaIOApp } from "./IO/DambaIO";
 import { SocketRegistry } from "./IO/RegistrySocket";
@@ -30,13 +37,6 @@ export type {
 export interface IDambaParams<DS = any> {
   modules: IModule<Request, Response, NextFunction>[];
   AppConfig: IAppConfig<DS>;
-  express: any;
-  cors?: (options?: any) => any;
-  bodyParser?: {
-    json: (options?: any) => any;
-    urlencoded: (options?: any) => any;
-  };
-  session?: (options?: any) => any;
   port?: number;
   queue?: {
     tenant: string;
@@ -46,6 +46,7 @@ export interface IDambaParams<DS = any> {
   googleAuth: any;
   errorHandler?: DambaErrorHandlerOptions | false;
 }
+
 export class DambaApp<
   REQ = Request,
   RES = Response,
@@ -62,6 +63,7 @@ export class DambaApp<
   public readonly appConfig: IAppConfig<DS>;
   public dambaIo: DambaIOApp | undefined = undefined;
   private _shutdownPromise?: Promise<void>;
+
   constructor(params: IDambaParams<DS>, database?: Database<DS>) {
     this.assertValid(params);
     this.appConfig = params.AppConfig;
@@ -74,9 +76,9 @@ export class DambaApp<
     const { route, extras, doc, events } = this.DambaServices(
       params.modules,
       params.AppConfig,
-      params,
+      params
     );
-    this.app = params.express();
+    this.app = expressFactory();
     this.registerMiddleware(params, extras, database);
     this.registerDocs(params.AppConfig, extras, doc);
     this.registerRoutes(params.AppConfig, route);
@@ -110,7 +112,7 @@ export class DambaApp<
             } catch {
               resolve();
             }
-          }),
+          })
         );
       }
 
@@ -125,27 +127,24 @@ export class DambaApp<
               name: this.appConfig.appName,
               server: this.server,
               orm: this.database?.orm,
-            }),
-          ),
+            })
+          )
         );
       }
 
       if (this.database?.orm?.shutdown) {
-        steps.push(
-          Promise.resolve(this.database.orm.shutdown(opts?.signal)),
-        );
+        steps.push(Promise.resolve(this.database.orm.shutdown(opts?.signal)));
       }
 
-      await Promise.all(
-        steps.map((p) => p.catch(() => undefined)),
-      );
+      await Promise.all(steps.map((p) => p.catch(() => undefined)));
     })();
 
     const timer = new Promise<void>((_, reject) =>
       setTimeout(
-        () => reject(new Error(`DambaApp.shutdown timed out after ${timeoutMs}ms`)),
-        timeoutMs,
-      ),
+        () =>
+          reject(new Error(`DambaApp.shutdown timed out after ${timeoutMs}ms`)),
+        timeoutMs
+      )
     );
 
     this._shutdownPromise = Promise.race([work, timer]);
@@ -155,17 +154,17 @@ export class DambaApp<
   DambaServices = (
     modules: IModule<any, any, any>[],
     AppConfig: IAppConfig<DS>,
-    params: IDambaParams<DS>,
+    _params: IDambaParams<DS>
   ) => {
     ServiceRegistry._init();
 
-    const root = params.express.Router();
-    const express = params.express as any;
+    const root = expressFactory.Router();
+    const express = expressFactory as any;
 
     const { route, extras, events } = DambaRoute<REQ, RES, NEXT, any>(
       { root, express },
       modules,
-      AppConfig,
+      AppConfig
     );
     const { doc } = DambaApiDocNested<REQ, RES, NEXT>(modules, AppConfig);
     return { route, extras, doc, events };
@@ -175,35 +174,29 @@ export class DambaApp<
     if (!params?.AppConfig) {
       throw new Error("Damba: AppConfig is required");
     }
-
-    if (typeof params.express !== "function") {
-      throw new Error(
-        `${params.AppConfig.appName}: express() factory is required`,
-      );
-    }
   }
 
   private registerMiddleware(
     params: IDambaParams<DS>,
     extras: any,
-    database?: Database<DS>,
+    database?: Database<DS>
   ) {
     const { AppConfig, queue } = params;
 
-    if (AppConfig.cors?.corsOptions && params.cors) {
-      this.app.use(params.cors(AppConfig.cors.corsOptions));
+    if (AppConfig.cors?.corsOptions) {
+      this.app.use(corsMw(AppConfig.cors.corsOptions as any));
     }
 
-    if (AppConfig.json && params.bodyParser?.json) {
-      this.app.use(params.bodyParser.json(AppConfig.json));
+    if (AppConfig.json) {
+      this.app.use(bodyParserMw.json(AppConfig.json));
     }
 
-    if (AppConfig.urlencoded && params.bodyParser?.urlencoded) {
-      this.app.use(params.bodyParser.urlencoded(AppConfig.urlencoded));
+    if (AppConfig.urlencoded) {
+      this.app.use(bodyParserMw.urlencoded(AppConfig.urlencoded));
     }
 
-    if (AppConfig.session && params.session) {
-      this.app.use(params.session(AppConfig.session));
+    if (AppConfig.session) {
+      this.app.use(sessionMw(AppConfig.session));
     }
 
     if (AppConfig.call?.helper) {
@@ -220,7 +213,7 @@ export class DambaApp<
         const correlationId = req.header(queue.correlation) ?? undefined;
         try {
           return runWithQueueContext({ keyPrefix: tenant, correlationId }, () =>
-            next(),
+            next()
           );
         } catch (err) {
           return next(err);
@@ -233,7 +226,7 @@ export class DambaApp<
     if (AppConfig.path?.docs?.extras && AppConfig.call?.extrasDoc && extras) {
       this.app.use(
         AppConfig.path.docs.extras,
-        AppConfig.call.extrasDoc(extras),
+        AppConfig.call.extrasDoc(extras)
       );
     }
 
@@ -244,14 +237,14 @@ export class DambaApp<
     ) {
       this.app.use(
         AppConfig.call?.extrasDocUi.path ?? "/extras/docs",
-        AppConfig.call.extrasDocUi?.call(AppConfig, extras),
+        AppConfig.call.extrasDocUi?.call(AppConfig, extras)
       );
     }
 
     if (AppConfig.call?.apiDocUi && AppConfig.call.apiDocUi?.call && doc) {
       this.app.use(
         AppConfig.call?.apiDocUi.path ?? "/api/docs",
-        AppConfig.call.apiDocUi?.call(AppConfig, doc),
+        AppConfig.call.apiDocUi?.call(AppConfig, doc)
       );
     }
 
@@ -277,7 +270,7 @@ export class DambaApp<
     // 404 catch-all for unmatched routes
     this.app.use((req: any, _res: any, next: any) => {
       next(
-        new NotFoundError(`Route not found: ${req.method} ${req.originalUrl}`),
+        new NotFoundError(`Route not found: ${req.method} ${req.originalUrl}`)
       );
     });
 
@@ -287,7 +280,7 @@ export class DambaApp<
 
   private launch(
     params: IDambaParams<DS>,
-    events: SocketEventHandlerChain,
+    events: SocketEventHandlerChain
   ): any | undefined {
     const { AppConfig } = params;
     const port = params.port ?? (AppConfig as any).port;
@@ -317,7 +310,7 @@ export class DambaApp<
 
   private registerProcessHandlers(
     params: IDambaParams<DS>,
-    database?: Database<DS>,
+    database?: Database<DS>
   ) {
     if (!this.server) return;
 
@@ -356,9 +349,7 @@ export default class Damba {
     NEXT = NextFunction,
     T = any,
     I = any,
-  >(
-    params: IDambaParams<T>,
-  ): Promise<DambaApp<REQ, RES, NEXT, T, I>> {
+  >(params: IDambaParams<T>): Promise<DambaApp<REQ, RES, NEXT, T, I>> {
     if (!this.instance) {
       let database: Database<T> | undefined;
 
