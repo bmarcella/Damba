@@ -95,7 +95,7 @@ The framework is the orchestration glue. Your code stays focused on **service ha
 |---|---|---|
 | Source/dist type duality | `TS2322: 'X' is not assignable to 'X'. Have separate declarations of a private property '_dsPromise'` | Point `package.json` `main`/`types` at `./index.ts`, remove `dist/` while developing in-monorepo. Rebuild before publish. |
 | Em-dash in `.ps1`/`.bat` consumed by Win PS 5.1 | `TerminatorExpectedAtEndOfString` parser error | Use ASCII or save the file as UTF-8 **with BOM**. |
-| Stale `dist/` referenced by `exports` | `Cannot find module 'damba-framework/...'` | Either rebuild or remove the `exports` block during dev. |
+| Stale `dist/` referenced by `exports` | `Cannot find module 'damba-v2/...'` | Either rebuild or remove the `exports` block during dev. |
 | `Damba.start()` called twice | Second call returns the cached instance silently | Check `Damba.getInstance()` explicitly; don't reset. |
 
 ## Recommendations to reach 9/10

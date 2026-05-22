@@ -4,12 +4,12 @@
 
 Damba devient deux choses, clairement séparées :
 
-1. **`damba-framework`** — framework open-source, publié sur npm, utilisable par n'importe qui.
+1. **`damba-v2`** — framework open-source, publié sur npm, utilisable par n'importe qui.
 2. **`@enumeria/*`** — la couche SaaS (entités Project/App/Module, agents IA, workers métier, UI codegen). Privée, propre au produit.
 
-`damba-framework` ignore tout du concept de "Project", "Application", "Organization". Il ne connaît que des **tenants opaques** (chaînes de caractères).
+`damba-v2` ignore tout du concept de "Project", "Application", "Organization". Il ne connaît que des **tenants opaques** (chaînes de caractères).
 
-`@enumeria/*` consomme `damba-framework` comme n'importe quel autre utilisateur — sans privilège, sans hack, sans API cachée.
+`@enumeria/*` consomme `damba-v2` comme n'importe quel autre utilisateur — sans privilège, sans hack, sans API cachée.
 
 ---
 
@@ -17,7 +17,7 @@ Damba devient deux choses, clairement séparées :
 
 | Bénéfice | Conséquence |
 |---|---|
-| Discipline d'API | Tu ne peux plus mettre de "magic" dans Damba pour faire marcher Enumeria. Si Enumeria en a besoin, c'est que `damba-framework` doit l'exposer proprement à tout le monde. |
+| Discipline d'API | Tu ne peux plus mettre de "magic" dans Damba pour faire marcher Enumeria. Si Enumeria en a besoin, c'est que `damba-v2` doit l'exposer proprement à tout le monde. |
 | Validation externe | Publier sur npm = recevoir des issues d'inconnus. C'est le seul moyen de transformer Damba d'un *framework de Bruno* en *vrai framework*. |
 | Modularité forcée | La séparation force la décomposition. Plus de god-objects, plus de couplages cachés. |
 | Évolution indépendante | Enumeria peut itérer vite sans casser Damba ; Damba peut publier des majors sans bloquer Enumeria. |
@@ -30,10 +30,10 @@ Damba devient deux choses, clairement séparées :
 
 **Règle d'or :** *Damba Core connaît "tenant : string". Il ne connaît pas "Project", "Application", "Organization".*
 
-### Ce qui va dans `damba-framework` et sous-packages
+### Ce qui va dans `damba-v2` et sous-packages
 
 ```
-damba-framework              # primitives du framework
+damba-v2              # primitives du framework
 ├── DEvent
 ├── createService
 ├── DambaApp / Damba.start
@@ -90,7 +90,7 @@ api                              # serveur Express qui compose tout
 
 ### Le test critique de la séparation
 
-Pour chaque module de `damba-framework`, pose-toi : **est-ce que ce module a besoin de savoir ce qu'est un "Project" ?**
+Pour chaque module de `damba-v2`, pose-toi : **est-ce que ce module a besoin de savoir ce qu'est un "Project" ?**
 
 - Si oui → le module n'est **pas** dans core. Il est dans Enumeria.
 - Si non → il peut être dans core.
@@ -120,13 +120,13 @@ Exemple :
        │                  │
        │                  ▼
        │          ┌──────────────┐
-       └─────────▶│  damba-framework │
+       └─────────▶│  damba-v2 │
                   │  consumed as │
                   │  any user    │
                   └──────────────┘
 ```
 
-**Test architectural :** *Si je désinstalle `@enumeria/*`, est-ce que `damba-framework` continue de marcher comme framework générique ?* Réponse attendue : **oui, sans modification.**
+**Test architectural :** *Si je désinstalle `@enumeria/*`, est-ce que `damba-v2` continue de marcher comme framework générique ?* Réponse attendue : **oui, sans modification.**
 
 ---
 
@@ -188,7 +188,7 @@ Chaque package a son `package.json` avec :
 
 ```json
 {
-  "name": "damba-framework",
+  "name": "damba-v2",
   "version": "0.1.0",
   "main": "./dist/index.cjs",
   "types": "./dist/index.d.ts",
@@ -201,7 +201,7 @@ Chaque package a son `package.json` avec :
 }
 ```
 
-### Étape S3 — Déplacer `damba-framework` (3 jours)
+### Étape S3 — Déplacer `damba-v2` (3 jours)
 
 Migre **uniquement** ce qui est dans `common/Damba/v2/` et qui passe le test "ne connaît pas Enumeria".
 
@@ -213,7 +213,7 @@ Ordre recommandé :
 4. `@damba/queues` (BullMQ + ALS) — 0.5 jour.
 5. `@damba/sockets` (Socket.io) — 0.5 jour.
 6. `@damba/auth`, `@damba/mail` — 0.5 jour combiné.
-7. `damba-framework` (DambaApp, routes, services, DEvent) — 1 jour.
+7. `damba-v2` (DambaApp, routes, services, DEvent) — 1 jour.
 
 À chaque déplacement :
 - `git mv` pour préserver l'historique.
@@ -225,7 +225,7 @@ Garde `common/Damba/v2/` comme alias de re-export temporaire pour ne pas casser 
 
 ```ts
 // common/Damba/v2/index.ts (transitionnel)
-export * from 'damba-framework';
+export * from 'damba-v2';
 export * from '@damba/dao';
 // etc.
 ```
@@ -246,7 +246,7 @@ Note : `api/src/services/` **reste** dans `api/`. C'est la composition finale, p
 ### Étape S5 — Réécrire `api/src/index.ts` avec les nouveaux imports (1 jour)
 
 ```ts
-import Damba from 'damba-framework';
+import Damba from 'damba-v2';
 import { DambaRepository } from '@damba/dao';
 import { runWithQueueContext } from '@damba/queues';
 import { indexModule } from './services';
@@ -289,7 +289,7 @@ Tag, changelog, README de publication.
 |---|---|---|
 | Phase 0 — Stabilize | **Précède le split** | Doit être fait avant de découper. |
 | Phase 1 — Type safety | **Pendant et après le split** | Applique les types réels package par package. |
-| Phase 2 — De-static | **Critique avant publication** | Tu ne peux pas publier `damba-framework` avec des singletons. |
+| Phase 2 — De-static | **Critique avant publication** | Tu ne peux pas publier `damba-v2` avec des singletons. |
 | Phase 3 — IAppConfig | **Pendant le split de core** | `IAppConfig` se décompose naturellement entre core et sockets/queues. |
 | Phase 4 — Docs | **Par package** | Chaque `@damba/*` a son README. Plus de README monolithique. |
 | Phase 5 — Cleanup | **Après le split** | Renommage final, conventions. |
@@ -324,7 +324,7 @@ Publication de @damba/* sur npm
 | Re-couplage par paresse plus tard | **ADR**: écris une règle "*aucun import de `@enumeria/*` dans `@damba/*`*" et fais-en un test CI. |
 | Versioning casse Enumeria | Pin `@damba/*` à une version exacte dans `api/package.json` jusqu'à ce que la v1.0 soit stable. |
 | Publication prématurée | Ne publie pas avant Phase 2 (de-static). Une version 0.x avec singletons va te suivre 5 ans. |
-| Modulariser trop tôt et trop fin | Si un sous-package n'a pas 3 consommateurs distincts, c'est peut-être pas un sous-package. Commence par 3 : `damba-framework`, `@damba/dao`, `@damba/queues`. Les autres peuvent rester dans core et sortir plus tard. |
+| Modulariser trop tôt et trop fin | Si un sous-package n'a pas 3 consommateurs distincts, c'est peut-être pas un sous-package. Commence par 3 : `damba-v2`, `@damba/dao`, `@damba/queues`. Les autres peuvent rester dans core et sortir plus tard. |
 
 ---
 
@@ -366,7 +366,7 @@ Tout résultat = un couplage à résoudre.
 ### W3 — Crée les noms npm
 
 ```bash
-npm view damba-framework    # disponible ?
+npm view damba-v2    # disponible ?
 npm view @damba/dao
 npm view @damba/queues
 ```
@@ -383,8 +383,8 @@ Le split est terminé quand :
 - [ ] `packages/damba-*` et `packages/enumeria-*` existent et passent `npm run check`.
 - [ ] `api/src/index.ts` importe **uniquement** depuis `@damba/*`, `@enumeria/*`, et des libs externes.
 - [ ] `cd packages/damba-core && grep -rn "@enumeria" src/` retourne 0 résultat.
-- [ ] `damba-framework@0.1.0` est publié sur npm (ou prêt à l'être).
-- [ ] Une app externe minimale (`examples/hello-damba/`) consomme `damba-framework` depuis npm et marche.
+- [ ] `damba-v2@0.1.0` est publié sur npm (ou prêt à l'être).
+- [ ] Une app externe minimale (`examples/hello-damba/`) consomme `damba-v2` depuis npm et marche.
 
 ---
 

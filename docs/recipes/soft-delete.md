@@ -37,7 +37,7 @@ The `@DeleteDateColumn` decorator is what enables soft delete — without it
 ## 2. Swap hard delete for soft delete in the service
 
 ```ts
-import type { BehaviorOf, DambaApi } from "damba-framework";
+import type { BehaviorOf, DambaApi } from "damba-v2";
 import { Post } from "@Database/entities/Post";
 
 const deletePost: BehaviorOf = (api?: DambaApi) => async (e) => {

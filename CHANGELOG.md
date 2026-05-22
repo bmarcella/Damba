@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `damba-framework`.
+All notable changes to `damba-v2`.
 
 ## 2.0.0 — Unreleased
 
@@ -28,11 +28,11 @@ boot, full documentation set, lowercase folder hygiene.
   it locked in the first DataSource and ignored later ones. Use
   `DambaRepository.getOrInit(ds)` for the WeakMap-cached behavior.
 - **Folder casing normalized to lowercase.** Update imports:
-  - `damba-framework/IO/...` → `damba-framework/io/...`
-  - `damba-framework/Ui` → `damba-framework/ui`
-  - `damba-framework/Extras` → `damba-framework/extras`
-  - `damba-framework/Entity/...` → `damba-framework/entity/...`
-  - `damba-framework/Registry/...` → `damba-framework/registry/...`
+  - `damba-v2/IO/...` → `damba-v2/io/...`
+  - `damba-v2/Ui` → `damba-v2/ui`
+  - `damba-v2/Extras` → `damba-v2/extras`
+  - `damba-v2/Entity/...` → `damba-v2/entity/...`
+  - `damba-v2/Registry/...` → `damba-v2/registry/...`
 - **Latent generic-propagation bug in `ServiceConfig.crud.*` fixed.**
   `CrudHandler` references inside `ServiceConfig<REQ, RES, NEXT>` now
   propagate the generics. Previously the references were bare, silently
@@ -41,12 +41,12 @@ boot, full documentation set, lowercase folder hygiene.
 
 ### Added
 
-- **`defineAppConfig<DS>({ ... })`** helper (`damba-framework/config/defineAppConfig`)
+- **`defineAppConfig<DS>({ ... })`** helper (`damba-v2/config/defineAppConfig`)
   for idiomatic consumer config literals with full inference.
 - **`IAppConfig` decomposed** into six focused per-concern modules:
   `CorsConfig`, `SessionConfig`, `SocketConfig`, `DocsConfig`,
   `LifecycleConfig`, `HelperConfig`. All re-exported from
-  `damba-framework/config/IAppConfig` for back-compat.
+  `damba-v2/config/IAppConfig` for back-compat.
 - **`api.env: DambaEnv`** typed env accessor on every service. Methods:
   `get`, `getOr`, `must`, `bool`, `int`, `all`. Plus standalone `dambaEnv`
   singleton.
@@ -99,7 +99,7 @@ For most consumers the only required changes are:
 
 1. Drop `express`, `cors`, `bodyParser`, `session` from your `Damba.start(...)`
    call.
-2. Update any `damba-framework/{IO,Ui,Extras,Entity,Registry}/...` imports to
+2. Update any `damba-v2/{IO,Ui,Extras,Entity,Registry}/...` imports to
    their lowercase forms.
 3. Optionally remove your `import "dotenv/config"` — the framework loads it.
 4. If you typed `appConfig` explicitly, switch to

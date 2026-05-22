@@ -63,8 +63,8 @@ The sender itself receives the broadcast too. To exclude the sender, use
 Pull the `io` server out of `SocketRegistry`:
 
 ```ts
-import { SocketRegistry } from "damba-framework/io/RegistrySocket";
-import type { BehaviorOf, DambaApi } from "damba-framework";
+import { SocketRegistry } from "damba-v2/io/RegistrySocket";
+import type { BehaviorOf, DambaApi } from "damba-v2";
 
 const announceMaintenance: BehaviorOf = (api?: DambaApi) => async (e) => {
   const tenantId = api!.env.must("TENANT_ID"); // example — use ALS in real code
@@ -89,7 +89,7 @@ const announceMaintenance: BehaviorOf = (api?: DambaApi) => async (e) => {
 automatically on connect when `socket.handshake.auth.userId` is set.
 
 ```ts
-import { emitToUser } from "damba-framework/io/RegistrySocket";
+import { emitToUser } from "damba-v2/io/RegistrySocket";
 
 emitToUser("user_abc", "notification:received", {
   kind: "invoice.paid",
@@ -108,8 +108,8 @@ The framework wraps `QueueEvents.completed` callbacks in
 `runWithQueueContext`, so the same patterns work from queue listeners:
 
 ```ts
-import { emitToUser } from "damba-framework/io/RegistrySocket";
-import { getKeyPrefixStrict } from "damba-framework/service/QueuesBull";
+import { emitToUser } from "damba-v2/io/RegistrySocket";
+import { getKeyPrefixStrict } from "damba-v2/service/QueuesBull";
 
 queues: {
   "backup.run": {
