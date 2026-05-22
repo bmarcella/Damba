@@ -6,12 +6,11 @@
   "author": "bmarcella",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bmarcella/enumeria.git",
-    "directory": "common/Damba/v2"
+    "url": "git+https://github.com/bmarcella/Damba.git"
   },
-  "homepage": "https://github.com/bmarcella/enumeria/tree/master/common/Damba/v2#readme",
+  "homepage": "https://github.com/bmarcella/Damba#readme",
   "bugs": {
-    "url": "https://github.com/bmarcella/enumeria/issues"
+    "url": "https://github.com/bmarcella/Damba/issues"
   },
   "keywords": [
     "damba",
