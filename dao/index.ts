@@ -1,7 +1,18 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import type {
+  Repository,
+  SelectQueryBuilder,
+  FindOptionsWhere,
+  FindManyOptions,
+  FindOneOptions,
+  ObjectLiteral,
+} from "typeorm";
+
 type Ctor<T> = new (...args: any[]) => T;
+/** Constraint matching what TypeORM's Repository expects. */
+type EntityShape = ObjectLiteral;
 
 class ORM<T> {
   constructor(private repository: any) {}
@@ -54,7 +65,16 @@ class ORMTREE<T> {
 export class DambaRepository<DS = any> {
   private DataSource: DS;
 
+  /**
+   * @deprecated Used to be the cached singleton. Retained only because
+   * downstream code may still reference it; it is no longer maintained by
+   * `init()`. Prefer `app.repository` (per-app) or `DambaRepository.getOrInit(ds)`
+   * (cache keyed on the DataSource instance).
+   */
   public static _instance: DambaRepository<any>;
+
+  /** WeakMap cache used by {@link getOrInit}, keyed on the DataSource identity. */
+  private static cache = new WeakMap<object, DambaRepository<any>>();
 
   private entity?: any;
 
@@ -62,61 +82,86 @@ export class DambaRepository<DS = any> {
     this.DataSource = ds;
   }
 
-  init<E>(T: Ctor<E>, tree = false): ORM<E> | ORMTREE<E> {
+  init<E extends EntityShape>(
+    T: Ctor<E>,
+    tree = false,
+  ): ORM<E> | ORMTREE<E> {
     const repo = this.getRepository<E>(T);
     return !tree ? new ORM<E>(repo) : new ORMTREE<E>(repo);
   }
 
-  getRepository<E>(e: Ctor<E>) {
+  getRepository<E extends EntityShape>(e: Ctor<E>): Repository<E> {
     if (this.DataSource) {
-      return (this.DataSource as any).getRepository(e);
+      return (this.DataSource as any).getRepository(e) as Repository<E>;
     }
     throw new Error("Datasource is undefined");
   }
 
-  public QueryBuilder(T: new (...args: any[]) => any, name?: string) {
+  public QueryBuilder<E extends EntityShape = EntityShape>(
+    T: Ctor<E>,
+    name?: string,
+  ): SelectQueryBuilder<E> {
     return name
-      ? this.getRepository<typeof T>(T).createQueryBuilder(name)
-      : this.getRepository<typeof T>(T).createQueryBuilder();
+      ? this.getRepository<E>(T).createQueryBuilder(name)
+      : this.getRepository<E>(T).createQueryBuilder();
   }
 
   setEntity(T: any) {
     this.entity = T; // fixed: assign instead of calling
   }
 
-  public static init(DS: any): DambaRepository<typeof DS> {
-    if (!this._instance) {
-      this._instance = new DambaRepository<typeof DS>(DS);
-    }
-    return this._instance;
+  /**
+   * Constructs a fresh `DambaRepository` for the given DataSource.
+   *
+   * No longer caches a process-wide singleton — each call returns a new
+   * instance. If you want identity-based caching (e.g. workers that may be
+   * called repeatedly with the same DataSource), use {@link getOrInit} instead.
+   */
+  public static init<DS>(DS: DS): DambaRepository<DS> {
+    return new DambaRepository<DS>(DS);
   }
 
-  public DSave = async (
-    T: new (...args: any[]) => any,
-    data: any,
+  /**
+   * Returns a cached `DambaRepository` for the given DataSource, creating it
+   * on first call. Cache is a `WeakMap` keyed on the DataSource object identity
+   * — different DataSources get different repos, and GCing the DataSource frees
+   * the entry. Safe across tests and multi-instance apps.
+   */
+  public static getOrInit<DS extends object>(ds: DS): DambaRepository<DS> {
+    let r = this.cache.get(ds) as DambaRepository<DS> | undefined;
+    if (!r) {
+      r = new DambaRepository<DS>(ds);
+      this.cache.set(ds, r);
+    }
+    return r;
+  }
+
+  public DSave = async <E extends EntityShape>(
+    T: Ctor<E>,
+    data: Partial<E>,
     tree = false,
-  ): Promise<any> => {
-    const crud = this.init<typeof T>(T, tree);
-    const statement = await crud.save(data);
-    return statement;
+  ): Promise<E> => {
+    const crud = this.init<E>(T, tree);
+    const statement = await crud.save(data as E);
+    return statement as E;
   };
 
-  public DCount = async (
-    T: new (...args: any[]) => any,
-    preds?: any,
+  public DCount = async <E extends EntityShape>(
+    T: Ctor<E>,
+    preds?: FindManyOptions<E>,
   ): Promise<number> => {
-    const crud = this.init<typeof T>(T, false);
+    const crud = this.init<E>(T, false);
     const statement = preds ? crud.count(preds) : crud.count();
     return statement;
   };
 
-  public DUpdate = async (
-    T: new (...args: any[]) => any,
-    where: any,
-    data: any,
+  public DUpdate = async <E extends EntityShape>(
+    T: Ctor<E>,
+    where: FindOptionsWhere<E> | string | number,
+    data: Partial<E>,
   ): Promise<any> => {
-    const crud = this.init<typeof T>(T, false);
-    const statement = await crud.update(where, data);
+    const crud = this.init<E>(T, false);
+    const statement = await crud.update(where as any, data as E);
     return statement;
   };
 
@@ -149,7 +194,7 @@ export class DambaRepository<DS = any> {
    * @param tree   — If true, uses tree repository behavior.
    */
 
-  public DGet1 = async <E>(
+  public DGet1 = async <E extends EntityShape>(
     T: Ctor<E>,
     predicates?: any,
     tree = false,
@@ -164,7 +209,7 @@ export class DambaRepository<DS = any> {
    * @param preds  — (Optional) TypeORM-style filter or "where" object.
    * @param tree   — If true, uses tree repository behavior.
    */
-  public DGetAll = async <E>(
+  public DGetAll = async <E extends EntityShape>(
     T: Ctor<E>,
     predicates?: any,
     tree = false,
@@ -234,7 +279,7 @@ export class DambaRepository<DS = any> {
   /**
    * Save an array of entities in a single call.
    */
-  public DSaveMany = async <E>(
+  public DSaveMany = async <E extends EntityShape>(
     T: Ctor<E>,
     data: Partial<E>[],
   ): Promise<E[]> => {
@@ -258,7 +303,10 @@ export class DambaRepository<DS = any> {
   /**
    * Find entities by an array of primary-key values.
    */
-  public DFindByIds = async <E>(T: Ctor<E>, ids: any[]): Promise<E[]> => {
+  public DFindByIds = async <E extends EntityShape>(
+    T: Ctor<E>,
+    ids: any[],
+  ): Promise<E[]> => {
     return this.getRepository<E>(T).findByIds(ids);
   };
 
@@ -266,7 +314,7 @@ export class DambaRepository<DS = any> {
    * Find one or many entities and eagerly load the given relations.
    * @param all — true → find all, false → find one
    */
-  public DGetWithRelations = async <E>(
+  public DGetWithRelations = async <E extends EntityShape>(
     T: Ctor<E>,
     where: any,
     relations: string[],
@@ -285,7 +333,7 @@ export class DambaRepository<DS = any> {
    * @param page  — 1-based page number
    * @param limit — rows per page
    */
-  public DGetPage = async <E>(
+  public DGetPage = async <E extends EntityShape>(
     T: Ctor<E>,
     options: {
       where?: any;
@@ -354,12 +402,12 @@ export class DambaRepository<DS = any> {
   /**
    * Run a QueryBuilder and return a single mapped entity (or null).
    */
-  async QBGetOne<E>(
-    T: new (...args: any[]) => any,
+  async QBGetOne<E extends EntityShape>(
+    T: Ctor<E>,
     name?: string,
-    build?: (qb: any) => any,
+    build?: (qb: SelectQueryBuilder<E>) => SelectQueryBuilder<E>,
   ): Promise<E | null> {
-    let QB = this.QueryBuilder(T, name);
+    let QB = this.QueryBuilder<E>(T, name);
     if (build) QB = build(QB);
     return QB.getOne();
   }
@@ -367,12 +415,12 @@ export class DambaRepository<DS = any> {
   /**
    * Run a QueryBuilder and return the row count.
    */
-  async QBCount(
-    T: new (...args: any[]) => any,
+  async QBCount<E extends EntityShape>(
+    T: Ctor<E>,
     name?: string,
     where?: { value: string; data: any },
   ): Promise<number> {
-    let QB = this.QueryBuilder(T, name);
+    let QB = this.QueryBuilder<E>(T, name);
     if (where) QB = QB.where(where.value, where.data);
     return QB.getCount();
   }
@@ -380,8 +428,8 @@ export class DambaRepository<DS = any> {
   /**
    * Paginated QueryBuilder — returns mapped entities + total count.
    */
-  async QBGetPage<E>(
-    T: new (...args: any[]) => any,
+  async QBGetPage<E extends EntityShape>(
+    T: Ctor<E>,
     name?: string,
     options: {
       select?: any[];

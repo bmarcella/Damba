@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable prefer-const */
+import type { Request, Response, NextFunction } from "express";
 import {
   AnyFn,
   EventHandler,
+  ExtrasMap,
   Http,
   IDActionConfig,
   IServiceProvider,
@@ -37,9 +39,9 @@ import { DambaApiType } from "./DambaApiType";
 
 export type DambaApi<
   T = any,
-  REQ = any,
-  RES = any,
-  NEXT = any,
+  REQ = Request,
+  RES = Response,
+  NEXT = NextFunction,
   ENTITY extends new (...args: any[]) => any = new (...args: any[]) => any,
 > = DambaApiType<T, REQ, RES, NEXT, ENTITY>;
 
@@ -49,27 +51,92 @@ type DExtrasHandlerFactory<API = DambaApi> = (api?: API) => DExtrasHandler;
 
 export type Extras<API = DambaApi> = DExtrasHandlerFactory<API>;
 
-export type DEventHandler<REQ = any, RES = any, NEXT = any> = (
+/**
+ * Strictly-typed extras-handler. Use when you want the shape of the per-service
+ * extras to flow through `Extras` factories. Pair with `BehaviorOf` for fully
+ * typed services.
+ */
+export type DExtrasHandlerOf<
+  TShape extends Record<string, AnyFn> = Record<string, AnyFn>,
+> = TShape;
+
+export type DEventHandler<REQ = Request, RES = Response, NEXT = NextFunction> = (
   e: DEvent<REQ, RES, NEXT>,
 ) => Promise<any> | any;
 
-type DEventHandlerFactory<API = DambaApi, REQ = any, RES = any, NEXT = any> = (
+/**
+ * Strictly-typed variant of `DEventHandler`. Defaults `REQ`/`RES`/`NEXT` to
+ * Express types so handlers get proper inference out of the box, and lets you
+ * narrow the return type via `TResult`.
+ *
+ * @example
+ * ```ts
+ * const getUser: DEventHandlerOf = async (e) => e.out.json({ id: e.in.params.id });
+ * const typedGet: DEventHandlerOf<MyReq, MyRes, MyNext, User> = async (e) => ...;
+ * ```
+ */
+export type DEventHandlerOf<
+  TReq = Request,
+  TRes = Response,
+  TNext = NextFunction,
+  TResult = unknown,
+> = (e: DEvent<TReq, TRes, TNext>) => TResult | Promise<TResult>;
+
+type DEventHandlerFactory<API = DambaApi, REQ = Request, RES = Response, NEXT = NextFunction> = (
   api?: API,
 ) => DEventHandler<REQ, RES, NEXT> | DEventHandler<REQ, RES, NEXT>[];
 
 export type Behavior<
   API = DambaApi,
-  REQ = any,
-  RES = any,
-  NEXT = any,
+  REQ = Request,
+  RES = Response,
+  NEXT = NextFunction,
 > = DEventHandlerFactory<API, REQ, RES, NEXT>;
 
-export type BehaviorsChain<REQ = any, RES = any, NEXT = any> = Record<
+/**
+ * Strictly-typed variant of `Behavior`. Same factory shape, but defaults to
+ * Express types so a behavior author gets autocompletion on `e.in.params`,
+ * `e.in.body`, etc. without sprinkling generics.
+ *
+ * @example
+ * ```ts
+ * import type { BehaviorOf } from "@Damba/v2/service/DambaService";
+ *
+ * export const createUser: BehaviorOf = (api) => async (e) => {
+ *   const data = e.in.body;
+ *   return e.out.json(await api!.DSave(data));
+ * };
+ * ```
+ */
+export type BehaviorOf<
+  TApi = DambaApi,
+  TReq = Request,
+  TRes = Response,
+  TNext = NextFunction,
+> = (
+  api?: TApi,
+) =>
+  | DEventHandlerOf<TReq, TRes, TNext>
+  | DEventHandlerOf<TReq, TRes, TNext>[];
+
+export type BehaviorsChain<REQ = Request, RES = Response, NEXT = NextFunction> = Record<
   string,
   DEventHandler<REQ, RES, NEXT> | DEventHandler<REQ, RES, NEXT>[]
 >;
 
-type BehaviorChainLooperContent<T = any, REQ = any, RES = any, NEXT = any> = {
+/**
+ * Strictly-typed variant of `BehaviorsChain`. Same map shape, Express defaults.
+ */
+export type BehaviorsChainOf<
+  TReq = Request,
+  TRes = Response,
+  TNext = NextFunction,
+> = Record<
+  string,
+  DEventHandlerOf<TReq, TRes, TNext> | DEventHandlerOf<TReq, TRes, TNext>[]
+>;
+
+type BehaviorChainLooperContent<T = any, REQ = Request, RES = Response, NEXT = NextFunction> = {
   behavior:
     | DEventHandlerFactory<DambaApi<T, REQ, RES, NEXT>, REQ, RES, NEXT>
     | Behavior<DambaApi<T, REQ, RES, NEXT>, REQ, RES, NEXT>;
@@ -83,18 +150,18 @@ type BehaviorChainLooperContent<T = any, REQ = any, RES = any, NEXT = any> = {
 
 export type BehaviorsChainLooperContent<
   T = any,
-  REQ = any,
-  RES = any,
-  NEXT = any,
+  REQ = Request,
+  RES = Response,
+  NEXT = NextFunction,
 > =
   | BehaviorChainLooperContent<T, REQ, RES, NEXT>
   | BehaviorChainLooperContent<T, REQ, RES, NEXT>[];
 
 export type BehaviorsChainLooper<
   T = any,
-  REQ = any,
-  RES = any,
-  NEXT = any,
+  REQ = Request,
+  RES = Response,
+  NEXT = NextFunction,
 > = Record<string, BehaviorsChainLooperContent<T, REQ, RES, NEXT>>;
 
 type EventBehaviorChainLooperContent<API = DambaApi, SK = any> = (
@@ -123,12 +190,12 @@ export type QueueBehavior<Q = any, EQ = any> = Record<
 
 export const createDambaService = <
   T = any,
-  REQ = any,
-  RES = any,
-  NEXT = any,
+  REQ = Request,
+  RES = Response,
+  NEXT = NextFunction,
   SK = any,
 >(
-  params: ServiceBuilderParams,
+  params: ServiceBuilderParams<T, REQ, RES, NEXT>,
 ): IServiceProvider<REQ, RES, NEXT> => {
   const api = createBehaviors<T, REQ, RES, NEXT>(
     params.service.name,
@@ -161,15 +228,15 @@ export const createDambaService = <
 };
 
 export const DambaMakeApi = <
-  REQ = any,
-  RES = any,
-  NEXT = any,
+  REQ = Request,
+  RES = Response,
+  NEXT = NextFunction,
   SK = any,
   Q = any,
   EQ = any,
 >(
-  api: DambaApi,
-  behaviors?: BehaviorsChainLooper,
+  api: DambaApi<any, REQ, RES, NEXT>,
+  behaviors?: BehaviorsChainLooper<any, REQ, RES, NEXT>,
   events?: EBChain,
   queues?: QueueBehavior<any, any>,
   QueueCtor?: QCtor<Q>,
@@ -215,11 +282,12 @@ export const DambaMakeApi = <
   }
 
   if (events) {
+    const eventApi = api as unknown as DambaApi;
     for (const [name, on] of Object.entries(events)) {
       const messageName = `${api.simple_service_name}:${name}`;
       const handler = Array.isArray(on.message)
-        ? on.message.map((m) => m(api))
-        : on.message(api);
+        ? on.message.map((m) => m(eventApi))
+        : on.message(eventApi);
       api.on<SK, any>(messageName, handler, on.middleware ?? []);
     }
   }
@@ -260,7 +328,7 @@ export const DambaMakeApi = <
           QueueEventsCtor,
           shardName,
           redisConnection,
-          api,
+          api as unknown as DambaApi,
           handlers,
           {
             prefixEnabled: false,
@@ -274,9 +342,9 @@ export const DambaMakeApi = <
   return api.done(rootExtras);
 };
 
-export type ServiceBuilderParams<T = any, REQ = any, RES = any, NEXT = any> = {
+export type ServiceBuilderParams<T = any, REQ = Request, RES = Response, NEXT = NextFunction> = {
   service: DambaService<T, REQ, RES, NEXT>;
-  behaviors?: BehaviorsChainLooper;
+  behaviors?: BehaviorsChainLooper<T, REQ, RES, NEXT>;
   events?: EventBehaviorChainLooper;
   queues?: QueueBehavior<any, any>;
   extras?: Extras<DambaApi<T, REQ, RES, NEXT>>;
@@ -284,9 +352,9 @@ export type ServiceBuilderParams<T = any, REQ = any, RES = any, NEXT = any> = {
 
 export type DambaService<
   T = any,
-  REQ = any,
-  RES = any,
-  NEXT = any,
+  REQ = Request,
+  RES = Response,
+  NEXT = NextFunction,
   REDIS = any,
 > = {
   name: string;
@@ -311,9 +379,9 @@ export type EntityCtor = new (...args: any[]) => any;
 
 export const createBehaviors = <
   T,
-  REQ,
-  RES,
-  NEXT,
+  REQ = Request,
+  RES = Response,
+  NEXT = NextFunction,
   ENTITY extends EntityCtor = EntityCtor,
 >(
   name: string,
@@ -342,7 +410,7 @@ export const createBehaviors = <
   const redisConnection = redis;
   name = name.trim();
   let service_name: string = name;
-  let DExtras: any = {};
+  let DExtras: ExtrasMap = {};
 
   if (!config) {
     config = {
@@ -609,7 +677,7 @@ export const createBehaviors = <
   const runCrud = () => {
     const run = async <T>(
       params: LoaderParams,
-      e: DEvent,
+      e: DEvent<REQ, RES, NEXT>,
       callBack: CrudActions,
       previous?: T,
     ) => {
@@ -627,7 +695,7 @@ export const createBehaviors = <
 
     const loader = async <T = any>(
       params: LoaderParams,
-      e: DEvent,
+      e: DEvent<REQ, RES, NEXT>,
       looper: CrudWorkerHandler,
       prev?: T,
       _before?: any,

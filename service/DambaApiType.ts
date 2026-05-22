@@ -1,8 +1,10 @@
+import type { Request, Response, NextFunction } from "express";
 import { DambaRepository } from "../dao";
 import { DEvent } from "./DEvent";
 import { DambaApi, Extras } from "./DambaService";
 import {
   EventHandler,
+  ExtrasMap,
   ServiceFn,
   IDActionConfig,
   IServiceProvider,
@@ -12,9 +14,9 @@ import { QCtor } from "./QueuesBull";
 
 export type DambaApiType<
   T = any,
-  REQ = any,
-  RES = any,
-  NEXT = any,
+  REQ = Request,
+  RES = Response,
+  NEXT = NextFunction,
   ENTITY extends new (...args: any[]) => any = new (...args: any[]) => any,
 > = {
   simple_service_name: string;
@@ -89,7 +91,13 @@ export type DambaApiType<
     _config?: IDActionConfig,
   ) => void;
 
-  extras: any;
+  /**
+   * Map of all extras registered for this service's routes,
+   * keyed by `simple_service_name` then by extras-function name.
+   * Typed as `ExtrasMap` so `api.extras.<svc>.<fn>` is callable
+   * (loose return) instead of fully `any`.
+   */
+  extras: ExtrasMap;
 
   done: (
     rootExtras?: Extras<DambaApi<T, REQ, RES, NEXT>> | undefined,

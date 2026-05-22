@@ -7,7 +7,7 @@ import { RegistryContext } from "../Registry/RegistryContext";
 import { runWithQueueContext } from "../service/QueuesBull";
 import { SocketRegistry } from "./RegistrySocket";
 import { SocketEventHandlerChain } from "../service/IServiceDamba";
-import { logOk, logErr, logWarn } from "@Damba/core/Logutils";
+import { logOk, logErr, logWarn } from "../helper/Logutils";
 
 export class DambaIOApp<IO = any> {
   sockets: any[] = [];
@@ -213,6 +213,36 @@ export class DambaIOApp<IO = any> {
     this.io.engine?.on("connection_error", (err: any) => {
       this.socketConfig.onConnectError?.(err);
     });
+  }
+
+  /**
+   * Disconnect every tracked socket and close the io server. Idempotent —
+   * calling it a second time is a no-op. Used by {@link DambaApp.shutdown}.
+   */
+  public async shutdown(): Promise<void> {
+    for (const s of this.sockets) {
+      try {
+        s?.disconnect?.(true);
+      } catch (e) {
+        logErr("DambaIO.shutdown: socket disconnect failed", e);
+      }
+    }
+    this.sockets.length = 0;
+
+    const io: any = this.io;
+    if (!io || io.__dambaClosed) return;
+    io.__dambaClosed = true;
+
+    if (typeof io.close === "function") {
+      await new Promise<void>((resolve) => {
+        try {
+          io.close(() => resolve());
+        } catch (e) {
+          logErr("DambaIO.shutdown: io.close threw", e);
+          resolve();
+        }
+      });
+    }
   }
 }
 

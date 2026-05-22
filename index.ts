@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import type { Request, Response, NextFunction } from "express";
 import type { Database, IAppConfig } from "./config/IAppConfig";
 import { DambaIO, DambaIOApp } from "./IO/DambaIO";
 import { SocketRegistry } from "./IO/RegistrySocket";
@@ -8,6 +9,7 @@ import DambaApiDocNested from "./route/DambaRouteDoc";
 import { IModule, SocketEventHandlerChain } from "./service/IServiceDamba";
 import { runWithQueueContext } from "./service/QueuesBull";
 import { ServiceRegistry } from "./service/ServiceRegistry";
+import { DambaRepository } from "./dao";
 import {
   createErrorHandler,
   NotFoundError,
@@ -15,8 +17,18 @@ import {
 } from "./errors";
 import createWelcomeHandler, { createApiDocUi, createExtrasDocUi } from "./Ui";
 
+export type { DRequest, DResponse, DNext } from "./service/http";
+export type { DEvent, DEventOf } from "./service/DEvent";
+export type { DExtras, ExtrasMap } from "./service/IServiceDamba";
+export type {
+  BehaviorOf,
+  BehaviorsChainOf,
+  DEventHandlerOf,
+  DExtrasHandlerOf,
+} from "./service/DambaService";
+
 export interface IDambaParams<DS = any> {
-  modules: IModule<any, any, any>[];
+  modules: IModule<Request, Response, NextFunction>[];
   AppConfig: IAppConfig<DS>;
   express: any;
   cors?: (options?: any) => any;
@@ -34,12 +46,31 @@ export interface IDambaParams<DS = any> {
   googleAuth: any;
   errorHandler?: DambaErrorHandlerOptions | false;
 }
-export class DambaApp<REQ = any, RES = any, NEXT = any, DS = any, IO = any> {
+export class DambaApp<
+  REQ = Request,
+  RES = Response,
+  NEXT = NextFunction,
+  DS = any,
+  IO = any,
+> {
   public readonly app: any;
   public readonly server?: any;
+  public readonly registry: ServiceRegistry<REQ, RES, NEXT>;
+  public readonly sockets: SocketRegistry;
+  public readonly repository?: DambaRepository<DS>;
+  public readonly database?: Database<DS>;
+  public readonly appConfig: IAppConfig<DS>;
   public dambaIo: DambaIOApp | undefined = undefined;
+  private _shutdownPromise?: Promise<void>;
   constructor(params: IDambaParams<DS>, database?: Database<DS>) {
     this.assertValid(params);
+    this.appConfig = params.AppConfig;
+    this.database = database;
+    this.registry = ServiceRegistry._init<REQ, RES, NEXT>();
+    this.sockets = SocketRegistry.default();
+    if (database?.dataSource) {
+      this.repository = DambaRepository.init<DS>(database.dataSource);
+    }
     const { route, extras, doc, events } = this.DambaServices(
       params.modules,
       params.AppConfig,
@@ -52,6 +83,73 @@ export class DambaApp<REQ = any, RES = any, NEXT = any, DS = any, IO = any> {
     this.registerErrorHandler(params);
     this.server = this.launch(params, events);
     this.registerProcessHandlers(params, database);
+  }
+
+  /**
+   * Graceful shutdown: stop accepting new HTTP connections, disconnect sockets,
+   * invoke the optional user shutdown hook, and close the DataSource.
+   *
+   * Idempotent — concurrent callers receive the same in-flight promise.
+   * Times out after `opts.timeoutMs` (default 10s).
+   */
+  public async shutdown(opts?: {
+    signal?: string;
+    timeoutMs?: number;
+  }): Promise<void> {
+    if (this._shutdownPromise) return this._shutdownPromise;
+
+    const timeoutMs = opts?.timeoutMs ?? 10_000;
+    const work = (async () => {
+      const steps: Array<Promise<unknown>> = [];
+
+      if (this.server && typeof this.server.close === "function") {
+        steps.push(
+          new Promise<void>((resolve) => {
+            try {
+              this.server.close(() => resolve());
+            } catch {
+              resolve();
+            }
+          }),
+        );
+      }
+
+      if (this.dambaIo) {
+        steps.push(this.dambaIo.shutdown());
+      }
+
+      if (this.appConfig?.call?.shutdown) {
+        steps.push(
+          Promise.resolve(
+            this.appConfig.call.shutdown({
+              name: this.appConfig.appName,
+              server: this.server,
+              orm: this.database?.orm,
+            }),
+          ),
+        );
+      }
+
+      if (this.database?.orm?.shutdown) {
+        steps.push(
+          Promise.resolve(this.database.orm.shutdown(opts?.signal)),
+        );
+      }
+
+      await Promise.all(
+        steps.map((p) => p.catch(() => undefined)),
+      );
+    })();
+
+    const timer = new Promise<void>((_, reject) =>
+      setTimeout(
+        () => reject(new Error(`DambaApp.shutdown timed out after ${timeoutMs}ms`)),
+        timeoutMs,
+      ),
+    );
+
+    this._shutdownPromise = Promise.race([work, timer]);
+    return this._shutdownPromise;
   }
 
   DambaServices = (
@@ -248,11 +346,17 @@ export class DambaApp<REQ = any, RES = any, NEXT = any, DS = any, IO = any> {
 }
 
 export default class Damba {
-  private static instance?: DambaApp;
+  private static instance?: DambaApp<any, any, any, any, any>;
 
   private constructor() {}
 
-  public static async start<REQ = any, RES = any, NEXT = any, T = any, I = any>(
+  public static async start<
+    REQ = Request,
+    RES = Response,
+    NEXT = NextFunction,
+    T = any,
+    I = any,
+  >(
     params: IDambaParams<T>,
   ): Promise<DambaApp<REQ, RES, NEXT, T, I>> {
     if (!this.instance) {
@@ -313,5 +417,20 @@ export default class Damba {
     }
 
     return this.instance as DambaApp<REQ, RES, NEXT, T, I>;
+  }
+
+  /**
+   * Gracefully shut down the singleton instance (if any) and clear it so a
+   * subsequent `Damba.start()` boots fresh. Returns immediately when no
+   * instance exists.
+   */
+  public static async shutdown(opts?: {
+    signal?: string;
+    timeoutMs?: number;
+  }): Promise<void> {
+    if (!this.instance) return;
+    const app = this.instance;
+    this.instance = undefined;
+    await app.shutdown(opts);
   }
 }
