@@ -90,7 +90,9 @@
     "build:types": "tsc -p tsconfig.json --emitDeclarationOnly",
     "clean": "rimraf dist",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "check": "npm run typecheck && npm run format:check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run format:check && npm run test",
     "format": "prettier --write \"**/*.{ts,json,md}\" --ignore-path .gitignore",
     "format:check": "prettier --check \"**/*.{ts,json,md}\" --ignore-path .gitignore",
     "prepublishOnly": "npm run clean && npm run build"
@@ -134,9 +136,12 @@
     "@types/passport": "^1.0.17",
     "@types/passport-google-oauth20": "^2.0.16",
     "@types/uuid": "^10.0.0",
+    "@types/supertest": "^6.0.2",
     "prettier": "^3.7.4",
     "rimraf": "^6.0.1",
+    "supertest": "^7.0.0",
     "tsup": "^8.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.5"
   }
 }

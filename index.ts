@@ -96,7 +96,7 @@ export class DambaApp<
    * Idempotent — concurrent callers receive the same in-flight promise.
    * Times out after `opts.timeoutMs` (default 10s).
    */
-  public async shutdown(opts?: {
+  public shutdown(opts?: {
     signal?: string;
     timeoutMs?: number;
   }): Promise<void> {
