@@ -1,3 +1,8 @@
+// Load .env into process.env the first time anyone reaches for an env helper.
+// dotenv.config() is idempotent and non-destructive, so it's safe to keep here
+// regardless of whether the consumer also calls it.
+import "dotenv/config";
+
 export type SameSiteOption = "lax" | "strict" | "none";
 
 export const mustEnv = (key: string, fallback?: string): string => {

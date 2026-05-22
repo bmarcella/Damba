@@ -36,6 +36,7 @@ import {
 } from "./QueuesBull";
 import { DambaRepository } from "../dao";
 import { DambaApiType } from "./DambaApiType";
+import { dambaEnv } from "../config/env";
 
 export type DambaApi<
   T = any,
@@ -1088,6 +1089,7 @@ export const createBehaviors = <
     simple_service_name,
     __redis: redisConnection,
     Entity,
+    env: dambaEnv,
     // CHANGE: expose queue helpers
     queue,
     setQueue,

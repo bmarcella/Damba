@@ -33,6 +33,8 @@ export type {
   DEventHandlerOf,
   DExtrasHandlerOf,
 } from "./service/DambaService";
+export type { DambaEnv } from "./config/env";
+export { dambaEnv } from "./config/env";
 
 export interface IDambaParams<DS = any> {
   modules: IModule<Request, Response, NextFunction>[];

@@ -11,6 +11,7 @@ import {
   AnyFn,
 } from "./IServiceDamba";
 import { QCtor } from "./QueuesBull";
+import type { DambaEnv } from "../config/env";
 
 export type DambaApiType<
   T = any,
@@ -98,6 +99,19 @@ export type DambaApiType<
    * (loose return) instead of fully `any`.
    */
   extras: ExtrasMap;
+
+  /**
+   * Typed env-var accessor — read `process.env` from inside a service
+   * without sprinkling `process.env.X!` everywhere.
+   *
+   * @example
+   * ```ts
+   * const port = api.env.int("PORT", 3000);
+   * const secret = api.env.must("SESSION_SECRET");
+   * const debug = api.env.bool("DEBUG");
+   * ```
+   */
+  env: DambaEnv;
 
   done: (
     rootExtras?: Extras<DambaApi<T, REQ, RES, NEXT>> | undefined,
