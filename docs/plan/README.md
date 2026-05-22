@@ -14,7 +14,7 @@ Detailed working docs for each phase of the upgrade. Read top-to-bottom or jump 
 | 3 | [Decompose `IAppConfig`](./PHASE_3_CONFIG.md) | Split config into focused modules + `defineAppConfig()` helper | 1 session | DX 8 → 9 |
 | 4 | [Documentation deep-dive](./PHASE_4_DOCS.md) | Per-subsystem READMEs + recipes + docs index + docs:check | 2 sessions | Documentation 7 → 9 |
 | 5 | [Cleanup & polish](./PHASE_5_CLEANUP.md) | Folder casing, dead code, version bump, changelog | 1 session | Perceived quality |
-| 6 | [Split en `@damba/*` + `@enumeria/*`](../internal/STRATEGY_OPTION_C.md) | Découper le framework du SaaS, publier `@damba/core` sur npm | 2-3 semaines | Discipline d'API, validation externe |
+| 6 | [Split en `@damba/*` + `@enumeria/*`](../internal/STRATEGY_OPTION_C.md) | Découper le framework du SaaS, publier `damba-framework` sur npm | 2-3 semaines | Discipline d'API, validation externe |
 
 ## Sequencing (avec Option C)
 
@@ -31,7 +31,7 @@ Phase 4 (docs par package)
    ↓
 Phase 5 (cleanup final)
    ↓
-Publication @damba/core sur npm
+Publication damba-framework sur npm
 ```
 
 - Phase 0 unblocks everything.

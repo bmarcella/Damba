@@ -23,8 +23,8 @@ defaults to `"default"` if missing, and calls
 ## 2. Read the tenant inside a behavior
 
 ```ts
-import { getKeyPrefixStrict } from "@damba/core/service/QueuesBull";
-import type { BehaviorOf, DambaApi } from "@damba/core";
+import { getKeyPrefixStrict } from "damba-framework/service/QueuesBull";
+import type { BehaviorOf, DambaApi } from "damba-framework";
 import { Invoice } from "@Database/entities/Invoice";
 
 const listInvoices: BehaviorOf = (api?: DambaApi) => async (e) => {
@@ -49,7 +49,7 @@ Why `getKeyPrefixStrict` rather than `getKeyPrefix`?
 
 ```ts
 // helpers/tenant.ts
-import { getKeyPrefixStrict } from "@damba/core/service/QueuesBull";
+import { getKeyPrefixStrict } from "damba-framework/service/QueuesBull";
 
 export const tenantWhere = <T extends object>(extra?: Partial<T>) => ({
   ...(extra ?? {}),
@@ -96,7 +96,7 @@ calling tenant-scoped helpers:
 ```ts
 // workers/invoice.run.ts
 import { Worker } from "bullmq";
-import { runWithQueueContext } from "@damba/core/service/QueuesBull";
+import { runWithQueueContext } from "damba-framework/service/QueuesBull";
 
 new Worker("invoice.run_0", async (job) => {
   const { keyPrefix, correlationId, ...data } = job.data;
@@ -121,8 +121,8 @@ for the full pattern.
 Combine `getKeyPrefixStrict()` with `SocketRegistry` / `emitToUser`:
 
 ```ts
-import { getKeyPrefixStrict } from "@damba/core/service/QueuesBull";
-import { SocketRegistry } from "@damba/core/io/RegistrySocket";
+import { getKeyPrefixStrict } from "damba-framework/service/QueuesBull";
+import { SocketRegistry } from "damba-framework/io/RegistrySocket";
 
 export const notifyTenant = (event: string, payload: any) => {
   const tenantId = getKeyPrefixStrict();

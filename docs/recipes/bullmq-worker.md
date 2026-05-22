@@ -43,9 +43,9 @@ import "reflect-metadata";
 import "dotenv/config";
 import { Worker, type Job } from "bullmq";
 import IORedis from "ioredis";
-import { runWithQueueContext, getKeyPrefixStrict } from "@damba/core/service/QueuesBull";
+import { runWithQueueContext, getKeyPrefixStrict } from "damba-framework/service/QueuesBull";
 import { initOrm } from "../db";
-import { DambaRepository } from "@damba/core/dao";
+import { DambaRepository } from "damba-framework/dao";
 import { Project } from "@Database/entities/Project";
 
 const SHARDS = Number(process.env.QUEUE_SHARDS ?? 3);
@@ -184,7 +184,7 @@ Workers don't go through `DambaApp.shutdown`, so the global queue registry is
 not cleaned automatically between test runs. Use:
 
 ```ts
-import { __resetQueuesForTests } from "@damba/core/service/QueuesBull";
+import { __resetQueuesForTests } from "damba-framework/service/QueuesBull";
 
 afterEach(() => __resetQueuesForTests());
 ```

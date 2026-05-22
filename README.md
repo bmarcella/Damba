@@ -1,4 +1,4 @@
-# @damba/core
+# damba-framework
 
 A schema-driven Express framework. Declare your entities and a service map
 once; Damba wires REST routes, validation, auth, docs, BullMQ queues, and
@@ -43,7 +43,7 @@ export class User {
 
 ```ts
 // services/user/index.ts
-import { createDambaService, type BehaviorOf, type DambaApi } from "@damba/core";
+import { createDambaService, type BehaviorOf, type DambaApi } from "damba-framework";
 import { z } from "zod";
 import { User } from "../../entities/User";
 
@@ -74,7 +74,7 @@ export default createDambaService({
 
 ```ts
 // app.config.ts
-import { defineAppConfig } from "@damba/core/config/defineAppConfig";
+import { defineAppConfig } from "damba-framework/config/defineAppConfig";
 import type { DataSource } from "typeorm";
 
 export const AppConfig = defineAppConfig<DataSource>({
@@ -93,7 +93,7 @@ export const AppConfig = defineAppConfig<DataSource>({
 
 // index.ts
 import "reflect-metadata";
-import Damba from "@damba/core";
+import Damba from "damba-framework";
 import { initOrm } from "./db";
 import userModule from "./services/user";
 import { AppConfig } from "./app.config";
@@ -197,14 +197,14 @@ need isolation.
 Most consumers use the root export, but every subsystem has a stable sub-path:
 
 ```ts
-import Damba, { defineAppConfig, type BehaviorOf, type DambaApi } from "@damba/core";
+import Damba, { defineAppConfig, type BehaviorOf, type DambaApi } from "damba-framework";
 
-import { NotFoundError, ValidationError } from "@damba/core/errors";
-import { DambaRepository } from "@damba/core/dao";
-import { applyPolicies, type Policy } from "@damba/core/policies";
-import { authorize } from "@damba/core/auth/AuthMiddleware";
-import { runWithQueueContext, getKeyPrefix } from "@damba/core/service/QueuesBull";
-import { SocketRegistry, emitToUser } from "@damba/core/io/RegistrySocket";
+import { NotFoundError, ValidationError } from "damba-framework/errors";
+import { DambaRepository } from "damba-framework/dao";
+import { applyPolicies, type Policy } from "damba-framework/policies";
+import { authorize } from "damba-framework/auth/AuthMiddleware";
+import { runWithQueueContext, getKeyPrefix } from "damba-framework/service/QueuesBull";
+import { SocketRegistry, emitToUser } from "damba-framework/io/RegistrySocket";
 ```
 
 ---
@@ -212,7 +212,7 @@ import { SocketRegistry, emitToUser } from "@damba/core/io/RegistrySocket";
 ## Install
 
 ```bash
-npm install @damba/core
+npm install damba-framework
 ```
 
 Peer dependencies: `typeorm`, `bullmq`, `socket.io`, `ioredis`. The framework

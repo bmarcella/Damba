@@ -12,7 +12,7 @@ in, `{ items, total, page, totalPages }` out). For more dynamic queries
 ```ts
 import { z } from "zod";
 import { Post } from "@Database/entities/Post";
-import type { BehaviorOf, DambaApi } from "@damba/core";
+import type { BehaviorOf, DambaApi } from "damba-framework";
 
 const PageQuery = z.object({
   page:    z.coerce.number().int().positive().default(1),

@@ -20,7 +20,7 @@ Pour chaque décision : ma recommandation en premier, le raisonnement court, et 
 | Compatibilité Windows | Bonne | Bonne (testée à fond aujourd'hui) |
 | Outils CI | Universel | Universel (action `pnpm/action-setup`) |
 
-**La raison qui pèse le plus :** la résolution stricte. Quand `@damba/core` essaie d'importer accidentellement une dep de `@enumeria/core`, pnpm refuse à l'install. Avec npm, ça compile silencieusement parce que la dep est hoistée — et tu découvres le couplage en prod 6 mois plus tard.
+**La raison qui pèse le plus :** la résolution stricte. Quand `damba-framework` essaie d'importer accidentellement une dep de `@enumeria/core`, pnpm refuse à l'install. Avec npm, ça compile silencieusement parce que la dep est hoistée — et tu découvres le couplage en prod 6 mois plus tard.
 
 **Setup :**
 ```bash
@@ -74,22 +74,22 @@ pnpm changeset publish     # publish sur npm
 **Recommandation : 4 packages au démarrage, splitter plus tard si besoin.**
 
 ```
-@damba/core      # routes, services, DEvent, IAppConfig, lifecycle
+damba-framework      # routes, services, DEvent, IAppConfig, lifecycle
 @damba/dao       # DambaRepository, DambaTypeOrm
 @damba/queues    # BullMQ + ALS context
 @damba/errors    # hiérarchie d'erreurs (très peu de code, mais zéro dep → utile partout)
 ```
 
-**Reste DANS `@damba/core` pour l'instant :**
-- `policies/` → exporté depuis `@damba/core/policies` (subpath export)
-- `sockets/` (DambaIO) → exporté depuis `@damba/core/sockets`
+**Reste DANS `damba-framework` pour l'instant :**
+- `policies/` → exporté depuis `damba-framework/policies` (subpath export)
+- `sockets/` (DambaIO) → exporté depuis `damba-framework/sockets`
 - `auth/`, `mail/`, `ui/` → idem
 
 **On les fera sortir comme sous-packages séparés seulement si :**
 - Au moins 2 utilisateurs externes consomment le sous-module sans le reste.
 - Les deps externes du sous-module sont lourdes (passport, nodemailer, swagger-ui) et certains users ne veulent pas les installer.
 
-**Pourquoi pas 8 d'un coup :** chaque package ajoute du travail de versioning, de doc, de tests, de CI. Commence par les frontières clairement orthogonales (dao, queues, errors). Les autres sont des sous-modules de `@damba/core`.
+**Pourquoi pas 8 d'un coup :** chaque package ajoute du travail de versioning, de doc, de tests, de CI. Commence par les frontières clairement orthogonales (dao, queues, errors). Les autres sont des sous-modules de `damba-framework`.
 
 **Alternative :** 8 packages immédiatement. Choisis ça **uniquement** si tu sais déjà que tu veux publier `@damba/sockets` et `@damba/auth` séparément (cas Strapi/Medusa). Sinon, surengineering.
 
@@ -100,7 +100,7 @@ pnpm changeset publish     # publish sur npm
 **Décision verrouillée (2026-05-19) : `@damba`.**
 
 Vérification effectuée :
-- `@damba/core`, `@damba/dao`, `@damba/queues`, `@damba/errors` → **tous 404, libres**.
+- `damba-framework`, `@damba/dao`, `@damba/queues`, `@damba/errors` → **tous 404, libres**.
 - Scope `@damba` (org ou user npm) → **n'existe pas**, libre.
 - `damba` (sans scope) → squatté par `alexvyber` en avril 2025 (placeholder vide). Sans intérêt pour nous.
 
@@ -151,7 +151,7 @@ packages/damba-core/
 {
   "scripts": {
     "test": "pnpm -r test",         // run tests in every package
-    "test:core": "pnpm --filter @damba/core test",
+    "test:core": "pnpm --filter damba-framework test",
     "check": "pnpm -r typecheck && pnpm -r test"
   }
 }
@@ -163,7 +163,7 @@ Pourquoi :
 - `pnpm -r` boucle sur tous les packages.
 
 **Cible de coverage initiale :**
-- `@damba/core` : 70%
+- `damba-framework` : 70%
 - `@damba/dao` : 80% (DAO doit être solide)
 - `@damba/queues` : 60% (ALS difficile à tester finement)
 - `@damba/errors` : 95% (petit + simple)
@@ -244,7 +244,7 @@ publish:
 
 - **TypeScript version :** ≥ 5.4 partout (pour `customConditions`). À pinner dans le root `package.json` via `engines`.
 - **Node minimum :** ≥ 20.10 (pour `import` natif des `.cjs` avec `customConditions`).
-- **`peerDependencies` :** `@damba/core` doit déclarer `express` en peerDep, pas en dep, pour laisser l'utilisateur contrôler la version. Idem `typeorm` pour `@damba/dao`, `bullmq` pour `@damba/queues`.
+- **`peerDependencies` :** `damba-framework` doit déclarer `express` en peerDep, pas en dep, pour laisser l'utilisateur contrôler la version. Idem `typeorm` pour `@damba/dao`, `bullmq` pour `@damba/queues`.
 
 ---
 
@@ -253,7 +253,7 @@ publish:
 Avant la prochaine session de code :
 
 1. **Toi (1 heure) :** relis ce doc, marque les décisions que tu veux changer.
-2. **Toi (30 min) :** lance `npm view @damba/core` etc. pour vérifier la dispo du scope.
+2. **Toi (30 min) :** lance `npm view damba-framework` etc. pour vérifier la dispo du scope.
 3. **Moi (la prochaine session) :** une fois ces 7 décisions verrouillées, on attaque **Phase 0** (stabilize) sur la base de pnpm + Changesets dès le départ — comme ça pas de migration plus tard.
 
 Quand tu reviens, dis-moi simplement "OK" ou liste les décisions à ajuster.
