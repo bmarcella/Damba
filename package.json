@@ -26,56 +26,57 @@
   "engines": {
     "node": ">=18"
   },
-  "main": "./index.ts",
-  "types": "./index.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "source": "./index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs",
-      "default": "./index.ts"
+      "require": "./dist/index.cjs"
     },
     "./dao": {
+      "source": "./dao/index.ts",
       "types": "./dist/dao/index.d.ts",
       "import": "./dist/dao/index.mjs",
-      "require": "./dist/dao/index.cjs",
-      "default": "./dao/index.ts"
+      "require": "./dist/dao/index.cjs"
     },
     "./errors": {
+      "source": "./errors/index.ts",
       "types": "./dist/errors/index.d.ts",
       "import": "./dist/errors/index.mjs",
-      "require": "./dist/errors/index.cjs",
-      "default": "./errors/index.ts"
+      "require": "./dist/errors/index.cjs"
     },
     "./extras": {
+      "source": "./extras/index.ts",
       "types": "./dist/extras/index.d.ts",
       "import": "./dist/extras/index.mjs",
-      "require": "./dist/extras/index.cjs",
-      "default": "./extras/index.ts"
+      "require": "./dist/extras/index.cjs"
     },
     "./mail": {
+      "source": "./mail/index.ts",
       "types": "./dist/mail/index.d.ts",
       "import": "./dist/mail/index.mjs",
-      "require": "./dist/mail/index.cjs",
-      "default": "./mail/index.ts"
+      "require": "./dist/mail/index.cjs"
     },
     "./policies": {
+      "source": "./policies/index.ts",
       "types": "./dist/policies/index.d.ts",
       "import": "./dist/policies/index.mjs",
-      "require": "./dist/policies/index.cjs",
-      "default": "./policies/index.ts"
+      "require": "./dist/policies/index.cjs"
     },
     "./ui": {
+      "source": "./ui/index.ts",
       "types": "./dist/ui/index.d.ts",
       "import": "./dist/ui/index.mjs",
-      "require": "./dist/ui/index.cjs",
-      "default": "./ui/index.ts"
+      "require": "./dist/ui/index.cjs"
     },
     "./*": {
+      "source": "./*.ts",
       "types": "./dist/*.d.ts",
       "import": "./dist/*.mjs",
-      "require": "./dist/*.cjs",
-      "default": "./*.ts"
+      "require": "./dist/*.cjs"
     },
     "./package.json": "./package.json"
   },
