@@ -1,5 +1,6 @@
 // damba/policies.ts
 
+import type { Request, Response, NextFunction } from "express";
 import { DEvent } from "../service/DEvent";
 
 /** A policy returns:
@@ -10,18 +11,38 @@ export type PolicyResult =
   | { ok: true }
   | { ok: false; status?: number; message?: string; code?: string };
 
-export type Policy = (e: DEvent) => void | PolicyResult | Promise<void | PolicyResult>;
+/**
+ * A policy is a small unit of authorization/validation that reads the DEvent
+ * and either passes (void / `{ ok: true }`) or short-circuits with a failure.
+ *
+ * Generics let consumers carry their own Express.Request augmentation through
+ * policy chains so `e.in.payload`, `e.in.DRepository`, etc. are typed.
+ */
+export type Policy<
+  TReq = Request,
+  TRes = Response,
+  TNext = NextFunction,
+> = (
+  e: DEvent<TReq, TRes, TNext>,
+) => void | PolicyResult | Promise<void | PolicyResult>;
 
 /**
  * Run policies in order. Short-circuits on first failure or if response was sent.
  * You can call this INSIDE a behavior.
  */
-export async function applyPolicies(e: DEvent, ...policies: Policy[]): Promise<void> {
+export async function applyPolicies<
+  TReq = Request,
+  TRes = Response,
+  TNext = NextFunction,
+>(
+  e: DEvent<TReq, TRes, TNext>,
+  ...policies: Policy<TReq, TRes, TNext>[]
+): Promise<void> {
   for (const policy of policies) {
     const out = await policy(e);
 
     // If a policy already sent a response, stop the pipeline.
-    if (e.out.headersSent) return;
+    if ((e.out as Response).headersSent) return;
 
     // Normalize the result
     if (out && "ok" in out && out.ok === false) {
@@ -31,7 +52,7 @@ export async function applyPolicies(e: DEvent, ...policies: Policy[]): Promise<v
         code: out.code ?? "POLICY_VIOLATION",
         message: out.message ?? "Policy check failed",
       };
-      e.out.status(status).json(body);
+      (e.out as Response).status(status).json(body);
       return;
     }
   }
@@ -41,11 +62,15 @@ export async function applyPolicies(e: DEvent, ...policies: Policy[]): Promise<v
  * Compose many policies into ONE Damba-style middleware (DEvent => any),
  * so you can attach it at service-level or behavior-level in `createBehaviors`.
  */
-export function policyMiddleware(...policies: Policy[]) {
-  return async (e: DEvent) => {
+export function policyMiddleware<
+  TReq = Request,
+  TRes = Response,
+  TNext = NextFunction,
+>(...policies: Policy<TReq, TRes, TNext>[]) {
+  return async (e: DEvent<TReq, TRes, TNext>) => {
     await applyPolicies(e, ...policies);
     // If a policy already sent a response, DON'T continue to next handler.
-    if (e.out.headersSent) return;
+    if ((e.out as Response).headersSent) return;
     // otherwise fall through (i.e., let the next handler run)
   };
 }
@@ -53,18 +78,26 @@ export function policyMiddleware(...policies: Policy[]) {
 /**
  * Optional helpers: require ALL / ANY policies to pass, as a single middleware.
  */
-export function allPolicies(...policies: Policy[]) {
-  return policyMiddleware(...policies);
+export function allPolicies<
+  TReq = Request,
+  TRes = Response,
+  TNext = NextFunction,
+>(...policies: Policy<TReq, TRes, TNext>[]) {
+  return policyMiddleware<TReq, TRes, TNext>(...policies);
 }
 
-export function anyPolicy(...policies: Policy[]) {
+export function anyPolicy<
+  TReq = Request,
+  TRes = Response,
+  TNext = NextFunction,
+>(...policies: Policy<TReq, TRes, TNext>[]) {
   // succeed if at least one policy passes
-  return async (e: DEvent) => {
+  return async (e: DEvent<TReq, TRes, TNext>) => {
     let lastError: PolicyResult | undefined;
 
     for (const p of policies) {
       const out = await p(e);
-      if (e.out.headersSent) return; // someone responded; stop
+      if ((e.out as Response).headersSent) return; // someone responded; stop
 
       // treat undefined / {ok:true} as success
       if (!out || (("ok" in out) && out.ok === true)) return;
@@ -76,13 +109,13 @@ export function anyPolicy(...policies: Policy[]) {
     const err = lastError ?? { ok: false, status: 403, message: "All policies failed" };
 
     if (err.ok === false) {
-      e.out.status(err.status ?? 403).json({
+      (e.out as Response).status(err.status ?? 403).json({
         ok: false,
         code: err.code ?? "POLICY_ANY_FAILED",
         message: err.message ?? "Policy check failed",
       });
     } else {
-      e.out.status(403).json({
+      (e.out as Response).status(403).json({
         ok: false,
         code: "POLICY_ANY_FAILED",
         message: "Policy check failed",

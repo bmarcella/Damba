@@ -1,4 +1,4 @@
-import { Http } from "../../../index/Http";
+import { DambaHttp } from "../helper/DambaHttp";
 
 export enum Subject {
   NEW_USER = "Bienvenue",
@@ -6,15 +6,15 @@ export enum Subject {
 }
 
 export class SenderApi {
-  http: Http;
+  http: DambaHttp;
   endPoint: string;
 
   constructor(
     axios: any,
     ep: string,
-    private formData: any
+    private formData: any,
   ) {
-    this.http = new Http(axios, "");
+    this.http = new DambaHttp(axios, "");
     this.endPoint = ep;
   }
 }

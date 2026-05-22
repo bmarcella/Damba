@@ -286,4 +286,36 @@ export const FileManager: Record<DStereotype, StereotypeNodeSpec> = {
     parent: null,
     children: [],
   },
+
+  [DStereotype.EXTRA_HOOK]: {
+    directory: "{extraHooksDirName}/{extraHookName}/",
+    files: [
+      {
+        name: "index",
+        extension: ".ts",
+        required: true,
+        directory: "",
+        contents: () => `// extra hook\n`,
+        auto_generate: true,
+      },
+    ],
+    parent: DStereotype.EXTRA,
+    children: [],
+  },
+
+  [DStereotype.VALIDATOR]: {
+    directory: "{validatorsDirName}/{validatorName}/",
+    files: [
+      {
+        name: "index",
+        extension: ".ts",
+        required: true,
+        directory: "",
+        contents: () => `// validator\n`,
+        auto_generate: true,
+      },
+    ],
+    parent: DStereotype.SERVICE,
+    children: [],
+  },
 } as const;

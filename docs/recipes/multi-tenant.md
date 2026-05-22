@@ -83,7 +83,7 @@ events: {
 },
 ```
 
-See `IO/README.md` for the handshake flow.
+See `io/README.md` for the handshake flow.
 
 ---
 
@@ -122,7 +122,7 @@ Combine `getKeyPrefixStrict()` with `SocketRegistry` / `emitToUser`:
 
 ```ts
 import { getKeyPrefixStrict } from "@damba/core/service/QueuesBull";
-import { SocketRegistry } from "@damba/core/IO/RegistrySocket";
+import { SocketRegistry } from "@damba/core/io/RegistrySocket";
 
 export const notifyTenant = (event: string, payload: any) => {
   const tenantId = getKeyPrefixStrict();
@@ -155,5 +155,5 @@ in a subscribe event — see `socket-room-emit.md`.)
 ## See also
 
 - `service/QUEUES.md` — `runWithQueueContext`, `getKeyPrefix(Strict)`, sharding
-- `IO/README.md` — how the tenant flows from the socket handshake
+- `io/README.md` — how the tenant flows from the socket handshake
 - [BullMQ worker recipe](./bullmq-worker.md) — restoring context across processes

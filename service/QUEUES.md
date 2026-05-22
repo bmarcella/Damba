@@ -330,7 +330,7 @@ queues: {
 ## See also
 
 - `service/README.md` — service definition + `api.enqueue` surface
-- `IO/README.md` — sockets share the same ALS bridge
+- `io/README.md` — sockets share the same ALS bridge
 - `QueuesBull.ts` source — sharding, registry, context reconstruction
 - `QueueService.ts` source — `QueueEventsHandlers` and `QueueBehaviorContent`
   type definitions

@@ -1,0 +1,14 @@
+node_modules
+.git
+.gitignore
+.npmignore
+tsconfig.json
+tsup.config.ts
+*.log
+.DS_Store
+.vscode
+.idea
+coverage
+*.tsbuildinfo
+**/*.test.ts
+**/*.spec.ts

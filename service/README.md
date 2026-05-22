@@ -83,7 +83,7 @@ See [Behaviors](#behaviors).
 
 `params.extras` — root extras factory. See [Extras](#extras).
 
-`params.events` — Socket.io event handlers. See `IO/README.md`.
+`params.events` — Socket.io event handlers. See `io/README.md`.
 
 `params.queues` — BullMQ queue handlers. See `service/QUEUES.md`.
 
@@ -206,7 +206,7 @@ usually don't call them directly; the `behaviors` map does.
 ### Socket events
 
 `api.on(name, handler, middleware?)` — register a Socket.io event handler.
-See `IO/README.md`.
+See `io/README.md`.
 
 ### Queues
 
@@ -371,6 +371,26 @@ config: {
 },
 ```
 
+### Why the `D` prefix?
+
+The `D` on `DSave`, `DGet1`, `DGetAll`, `DRepository`, `DEvent`, etc. is a
+**namespace marker for symbols that would otherwise collide with TypeORM or
+Express**. The convention is intentionally narrow:
+
+| Symbol | Has `D`? | Reason |
+|---|---|---|
+| `DEvent` | yes | Disambiguates from the DOM/Express `Event` types |
+| `DSave`, `DGet1`, `DGetAll`, `DUpdate`, `DDelete` | yes | Marks Damba-wrapped TypeORM ops vs. raw `repo.save` / `repo.find` |
+| `DRepository` | yes | Shadows TypeORM's `Repository` type |
+| `DRequest`, `DResponse`, `DNext` | yes | Disambiguates from Express's `Request` / `Response` / `NextFunction` |
+| `NotFoundError`, `ValidationError`, etc. | no | No naming collision with framework primitives |
+| `Behavior`, `Extras`, `Policy`, `CorsConfig`, `SessionConfig` | no | Domain-specific terms with no shadowing risk |
+| `mustEnv`, `parseBoolean`, `defineAppConfig` | no | Free utilities, not part of a typed contract |
+
+If you're adding a new public symbol: prefix only when leaving it un-prefixed
+would shadow an Express, TypeORM, or DOM type. Don't sprinkle `D` on
+everything for "consistency" — the noise hurts more than it helps.
+
 `DefaultDCrudValues` (exported from `service/ServiceConfig`) enables every
 action with empty hooks — handy as a starting point.
 
@@ -453,6 +473,6 @@ createDambaService({
 - `dao/README.md` — `DambaRepository` API reference
 - `route/README.md` — route key syntax + validators + timeouts
 - `policies/README.md` — `applyPolicies` / `policyMiddleware` composition
-- `IO/README.md` — Socket.io events alongside services
+- `io/README.md` — Socket.io events alongside services
 - `service/QUEUES.md` — BullMQ wiring for background jobs
 - `errors/` source — `DambaError`, `NotFoundError`, etc.

@@ -63,7 +63,7 @@ The sender itself receives the broadcast too. To exclude the sender, use
 Pull the `io` server out of `SocketRegistry`:
 
 ```ts
-import { SocketRegistry } from "@damba/core/IO/RegistrySocket";
+import { SocketRegistry } from "@damba/core/io/RegistrySocket";
 import type { BehaviorOf, DambaApi } from "@damba/core";
 
 const announceMaintenance: BehaviorOf = (api?: DambaApi) => async (e) => {
@@ -89,7 +89,7 @@ const announceMaintenance: BehaviorOf = (api?: DambaApi) => async (e) => {
 automatically on connect when `socket.handshake.auth.userId` is set.
 
 ```ts
-import { emitToUser } from "@damba/core/IO/RegistrySocket";
+import { emitToUser } from "@damba/core/io/RegistrySocket";
 
 emitToUser("user_abc", "notification:received", {
   kind: "invoice.paid",
@@ -108,7 +108,7 @@ The framework wraps `QueueEvents.completed` callbacks in
 `runWithQueueContext`, so the same patterns work from queue listeners:
 
 ```ts
-import { emitToUser } from "@damba/core/IO/RegistrySocket";
+import { emitToUser } from "@damba/core/io/RegistrySocket";
 import { getKeyPrefixStrict } from "@damba/core/service/QueuesBull";
 
 queues: {
@@ -151,7 +151,7 @@ the framework reads `keyPrefix` to restore tenant context.
 
 ## See also
 
-- `IO/README.md` — `SocketRegistry`, `emitAll`, `emitToUser`, `emitToRequest`,
+- `io/README.md` — `SocketRegistry`, `emitAll`, `emitToUser`, `emitToRequest`,
   the handshake auth flow
 - [Multi-tenant queries](./multi-tenant.md) — using `getKeyPrefix*` for the
   tenant ID

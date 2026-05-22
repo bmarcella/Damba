@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { IAppConfig } from "@Damba/v2/config/IAppConfig";
+import { IAppConfig } from "../config/IAppConfig";
 import {
   IDActionConfig,
   IModule,
@@ -8,7 +8,7 @@ import {
   IServiceProvider,
   TimeoutType,
 } from "../service/IServiceDamba";
-import { toHttpEnum } from "@Damba/v2/service/DambaHelper";
+import { toHttpEnum } from "../service/DambaHelper";
 
 const normalizePath = (p?: string) => {
   if (!p || p === "/") return "/";

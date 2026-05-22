@@ -9,8 +9,8 @@ import corsMw from "cors";
 import bodyParserMw from "body-parser";
 import sessionMw from "express-session";
 import type { Database, IAppConfig } from "./config/IAppConfig";
-import { DambaIO, DambaIOApp } from "./IO/DambaIO";
-import { SocketRegistry } from "./IO/RegistrySocket";
+import { DambaIO, DambaIOApp } from "./io/DambaIO";
+import { SocketRegistry } from "./io/RegistrySocket";
 import { DambaRoute } from "./route/DambaRoute";
 import DambaApiDocNested from "./route/DambaRouteDoc";
 import { IModule, SocketEventHandlerChain } from "./service/IServiceDamba";
@@ -22,7 +22,7 @@ import {
   NotFoundError,
   DambaErrorHandlerOptions,
 } from "./errors";
-import createWelcomeHandler, { createApiDocUi, createExtrasDocUi } from "./Ui";
+import createWelcomeHandler, { createApiDocUi, createExtrasDocUi } from "./ui";
 
 export type { DRequest, DResponse, DNext } from "./service/http";
 export type { DEvent, DEventOf } from "./service/DEvent";

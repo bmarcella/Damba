@@ -153,7 +153,7 @@ Acceptance: a new contributor scanning the config folder can tell what each piec
 | 4.1 | `service/README.md` — full guide on `createService`, behaviors, extras, `api.extras.*`, the extras-of-extras pattern | `service/README.md` (new) |
 | 4.2 | `route/README.md` — explain `"VERB@/path"` keys, Zod validators, timeouts, middlewares chain | `route/README.md` (new) |
 | 4.3 | `policies/README.md` — `applyPolicies`, `policyMiddleware`, `allPolicies`, `anyPolicy` with examples | `policies/README.md` (new) |
-| 4.4 | `IO/README.md` — sockets, registry, request IDs, the auth handshake | `IO/README.md` (new) |
+| 4.4 | `io/README.md` — sockets, registry, request IDs, the auth handshake | `io/README.md` (new) |
 | 4.5 | `service/QUEUES.md` — `runWithQueueContext`, tenant sharding, BullMQ wiring | `service/QUEUES.md` (new) |
 
 ### 4B. Reference & examples (session 2)

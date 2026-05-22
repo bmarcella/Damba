@@ -1,9 +1,9 @@
-// IO/DambaIO.ts
+// io/DambaIO.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import crypto from "node:crypto";
 import { SocketConfig } from "../config/IAppConfig";
-import { RegistryContext } from "../Registry/RegistryContext";
+import { RegistryContext } from "../registry/RegistryContext";
 import { runWithQueueContext } from "../service/QueuesBull";
 import { SocketRegistry } from "./RegistrySocket";
 import { SocketEventHandlerChain } from "../service/IServiceDamba";

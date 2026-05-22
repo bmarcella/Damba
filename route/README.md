@@ -215,5 +215,5 @@ hooks live in `ServiceConfig.crud.<action>`, not on a `IDActionConfig`). See
 
 - `service/README.md` — `createDambaService`, the `behaviors` map, behavior factories
 - `policies/README.md` — authorization rules vs middleware
-- `IO/README.md` — Socket.io events alongside routes
+- `io/README.md` — Socket.io events alongside routes
 - `IRoute.ts` source — `normalizePath`, `addZodValidator`, `asyncWrap`

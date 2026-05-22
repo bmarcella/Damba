@@ -1,5 +1,5 @@
 import { DEvent } from "../service/DEvent";
-import { ErrorMessage } from "../../../error/error";
+import { ErrorMessage } from "../helper/ErrorMessage";
 import { JwtPayload } from "./IAuth";
 
 export const secretKeyCommon = "08V5J1vven";

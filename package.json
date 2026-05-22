@@ -1,0 +1,136 @@
+{
+  "name": "@damba/core",
+  "version": "1.0.0",
+  "description": "Schema-driven Express framework with auto-generated CRUD routes, behaviors, policies, queues, and realtime.",
+  "license": "MIT",
+  "author": "bmarcella",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bmarcella/enumeria.git",
+    "directory": "common/Damba/v2"
+  },
+  "homepage": "https://github.com/bmarcella/enumeria/tree/master/common/Damba/v2#readme",
+  "bugs": {
+    "url": "https://github.com/bmarcella/enumeria/issues"
+  },
+  "keywords": [
+    "damba",
+    "framework",
+    "express",
+    "typeorm",
+    "schema",
+    "crud",
+    "bullmq",
+    "socket.io"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "default": "./index.ts"
+    },
+    "./dao": {
+      "types": "./dist/dao/index.d.ts",
+      "import": "./dist/dao/index.mjs",
+      "require": "./dist/dao/index.cjs",
+      "default": "./dao/index.ts"
+    },
+    "./errors": {
+      "types": "./dist/errors/index.d.ts",
+      "import": "./dist/errors/index.mjs",
+      "require": "./dist/errors/index.cjs",
+      "default": "./errors/index.ts"
+    },
+    "./extras": {
+      "types": "./dist/extras/index.d.ts",
+      "import": "./dist/extras/index.mjs",
+      "require": "./dist/extras/index.cjs",
+      "default": "./extras/index.ts"
+    },
+    "./mail": {
+      "types": "./dist/mail/index.d.ts",
+      "import": "./dist/mail/index.mjs",
+      "require": "./dist/mail/index.cjs",
+      "default": "./mail/index.ts"
+    },
+    "./policies": {
+      "types": "./dist/policies/index.d.ts",
+      "import": "./dist/policies/index.mjs",
+      "require": "./dist/policies/index.cjs",
+      "default": "./policies/index.ts"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.mjs",
+      "require": "./dist/ui/index.cjs",
+      "default": "./ui/index.ts"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.mjs",
+      "require": "./dist/*.cjs",
+      "default": "./*.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "build:types": "tsc -p tsconfig.json --emitDeclarationOnly",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "npm run typecheck && npm run format:check",
+    "format": "prettier --write \"**/*.{ts,json,md}\" --ignore-path .gitignore",
+    "format:check": "prettier --check \"**/*.{ts,json,md}\" --ignore-path .gitignore",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "bullmq": "^5.67.2",
+    "chalk": "^5.6.2",
+    "cors": "^2.8.5",
+    "express": "^4.22.1",
+    "express-session": "^1.18.2",
+    "google-auth-library": "^10.4.0",
+    "ioredis": "^5.9.2",
+    "jsonwebtoken": "^9.0.2",
+    "nats": "^2.29.3",
+    "nodemailer": "^6.10.0",
+    "openai": "^4.83.0",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "pg": "^8.11.3",
+    "reflect-metadata": "^0.2.2",
+    "socket.io": "^4.8.3",
+    "typeorm": "^0.3.20",
+    "uuid": "^11.0.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/body-parser": "^1.19.5",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/express-session": "^1.18.2",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20.19.26",
+    "@types/nodemailer": "^6.4.17",
+    "@types/passport": "^1.0.17",
+    "@types/passport-google-oauth20": "^2.0.16",
+    "@types/uuid": "^10.0.0",
+    "prettier": "^3.7.4",
+    "rimraf": "^6.0.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.9.3"
+  }
+}

@@ -5,7 +5,7 @@ import crypto from "crypto";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { QueueEventsHandlers } from "./QueueService";
 import type { DambaApi } from "./DambaService";
-import { RegistryContext } from "../Registry/RegistryContext";
+import { RegistryContext } from "../registry/RegistryContext";
 
 /**
  * Factory type for creating a fresh dedicated ioredis connection.
@@ -58,19 +58,43 @@ function assertCtor<T>(
 // -----------------------------------------------------------------------------
 // AsyncLocalStorage context: per-request / per-message
 // -----------------------------------------------------------------------------
-export type QueueContext = {
-  keyPrefix?: string; // multi-tenant namespace
+export type QueueContext<TTenant extends string = string> = {
+  keyPrefix?: TTenant; // multi-tenant namespace
   correlationId?: string; // trace id, optional
 };
 
 const queueALS = new AsyncLocalStorage<QueueContext>();
 
-export function getQueueContext(): QueueContext | undefined {
-  return queueALS.getStore();
+export function getQueueContext<
+  TTenant extends string = string,
+>(): QueueContext<TTenant> | undefined {
+  return queueALS.getStore() as QueueContext<TTenant> | undefined;
 }
 
-export function getKeyPrefix(fallback = "default"): string {
-  return queueALS.getStore()?.keyPrefix ?? fallback;
+export function getKeyPrefix<TTenant extends string = string>(
+  fallback: TTenant = "default" as TTenant,
+): TTenant {
+  return (queueALS.getStore()?.keyPrefix as TTenant | undefined) ?? fallback;
+}
+
+/**
+ * Strict variant — throws if called outside a queue context.
+ * Prefer this in code paths that REQUIRE tenant isolation
+ * (anything that touches tenant-scoped data). Falls back to
+ * `getKeyPrefix()` for genuinely non-tenant code paths (health
+ * checks, framework boot).
+ */
+export function getKeyPrefixStrict<
+  TTenant extends string = string,
+>(): TTenant {
+  const ctx = queueALS.getStore();
+  if (!ctx?.keyPrefix) {
+    throw new Error(
+      "[damba] Queue context missing: getKeyPrefixStrict() called outside runWithQueueContext. " +
+        "This usually means tenant isolation is broken in the current code path.",
+    );
+  }
+  return ctx.keyPrefix as TTenant;
 }
 
 export async function runWithQueueContext<T>(

@@ -10,7 +10,7 @@ Import paths:
 
 ```ts
 import type { SocketConfig } from "@Damba/v2/config/IAppConfig";
-import { SocketRegistry, emitToUser, emitToRequest, emitAll } from "@Damba/v2/IO/RegistrySocket";
+import { SocketRegistry, emitToUser, emitToRequest, emitAll } from "@Damba/v2/io/RegistrySocket";
 ```
 
 You configure sockets in `IAppConfig.socket`; the framework instantiates
@@ -215,7 +215,7 @@ Process-wide tracker for live sockets. Static methods forward to a default
 instance; you can also instantiate `new SocketRegistry()` for tests.
 
 ```ts
-import { SocketRegistry } from "@Damba/v2/IO/RegistrySocket";
+import { SocketRegistry } from "@Damba/v2/io/RegistrySocket";
 
 SocketRegistry.io;                          // the Socket.io Server (set at boot)
 SocketRegistry.stats();                     // { sockets, requestKeys, userKeys }
@@ -246,7 +246,7 @@ app.sockets.stats();
 Three top-level helpers do the room/socket lookup for you:
 
 ```ts
-import { emitAll, emitToUser, emitToRequest } from "@Damba/v2/IO/RegistrySocket";
+import { emitAll, emitToUser, emitToRequest } from "@Damba/v2/io/RegistrySocket";
 
 emitAll("app:announcement", { message: "deploy in 5m" });
 emitToUser("user_abc", "notification:received", payload);

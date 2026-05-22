@@ -175,7 +175,7 @@ need isolation.
 | Services — `createDambaService`, behaviors, extras, CRUD | [`service/README.md`](./service/README.md) |
 | Routes — `VERB@/path` keys, Zod validators, timeouts | [`route/README.md`](./route/README.md) |
 | Policies — `applyPolicies`, `policyMiddleware`, composition | [`policies/README.md`](./policies/README.md) |
-| Sockets — handshake, registry, request IDs | [`IO/README.md`](./IO/README.md) |
+| Sockets — handshake, registry, request IDs | [`io/README.md`](./io/README.md) |
 | Queues — BullMQ wiring, sharding, ALS context | [`service/QUEUES.md`](./service/QUEUES.md) |
 | Database — `DambaRepository` API reference | [`dao/README.md`](./dao/README.md) |
 
@@ -204,7 +204,7 @@ import { DambaRepository } from "@damba/core/dao";
 import { applyPolicies, type Policy } from "@damba/core/policies";
 import { authorize } from "@damba/core/auth/AuthMiddleware";
 import { runWithQueueContext, getKeyPrefix } from "@damba/core/service/QueuesBull";
-import { SocketRegistry, emitToUser } from "@damba/core/IO/RegistrySocket";
+import { SocketRegistry, emitToUser } from "@damba/core/io/RegistrySocket";
 ```
 
 ---

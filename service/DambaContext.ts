@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { DEvent } from "./DEvent";
-import { ServiceConfig } from "@Damba/v2/service/ServiceConfig";
+import { ServiceConfig } from "./ServiceConfig";
 import { AsyncLocalStorage } from "async_hooks";
 import { IDActionConfig } from "./IServiceDamba";
 
