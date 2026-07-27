@@ -45,7 +45,7 @@ export interface IDambaParams<DS = any> {
     correlation: string;
   };
   db?: { orm: any; dataSource: DS };
-  googleAuth: any;
+  googleAuth?: any;
   errorHandler?: DambaErrorHandlerOptions | false;
 }
 
@@ -372,6 +372,7 @@ export default class Damba {
           path: params.AppConfig.call.apiDocUi.path ?? "/api/docs",
         };
       }
+      
       if (!params.AppConfig.call?.extrasDocUi) {
         params.AppConfig.call.extrasDocUi = {
           isSecure: false,

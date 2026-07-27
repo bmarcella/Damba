@@ -1,8 +1,10 @@
 # damba-v2
 
-A schema-driven Express framework. Declare your entities and a service map
-once; Damba wires REST routes, validation, auth, docs, BullMQ queues, and
-Socket.io around them.
+An **AI-friendly**, schema-driven Express framework. Declare your entities and
+a service map once; Damba wires REST routes, validation, auth, docs, BullMQ
+queues, and Socket.io around them. Its flat, greppable conventions — no DSL
+magic — make every service easy for humans *and* AI coding agents to read,
+generate, and review.
 
 ```
 Schemas / Entities  →  Services  →  Routes  →  Docs
