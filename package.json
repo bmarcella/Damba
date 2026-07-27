@@ -1,9 +1,9 @@
 {
   "name": "damba-v2",
   "version": "2.0.0",
-  "description": "Schema-driven Express framework with auto-generated CRUD routes, behaviors, policies, queues, and realtime.",
+  "description": "AI-friendly, schema-driven Express framework with auto-generated CRUD routes, behaviors, policies, queues, and realtime — flat, greppable conventions that LLMs and coding agents can read and generate.",
   "license": "MIT",
-  "author": "bmarcella",
+  "author": "NeuroBit Corp",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bmarcella/Damba.git"
