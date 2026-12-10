@@ -6,3 +6,6 @@ dist
 
 # Local reference code, not part of the framework
 mail/
+
+# Local working plans, not committed
+plans/
