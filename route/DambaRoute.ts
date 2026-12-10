@@ -40,6 +40,9 @@ export const DambaRoute = <REQ, RES, NEXT, ROUTER>(
     const { service, middleware, events, rootExtras } =
       serviceComplete as IServiceComplete<REQ, RES, NEXT>;
     const name = serviceMount.replace("/", "").toLowerCase();
+    // A service named "users" and one named "/users" are mounted the same way;
+    // Express only matches a mount path that starts with a slash.
+    const mountPath = normalizePath(serviceMount);
 
     if (rootExtras) {
       extras = makeExtrasMiddleware(extras, name, rootExtras);
@@ -126,9 +129,9 @@ export const DambaRoute = <REQ, RES, NEXT, ROUTER>(
     // mount service-level middlewares (array or single), then sub-router
     const topLevel = toArray(middleware).map(asyncWrap);
     if (topLevel.length) {
-      root.use(serviceMount, ...topLevel, sub);
+      root.use(mountPath, ...topLevel, sub);
     } else {
-      root.use(serviceMount, sub);
+      root.use(mountPath, sub);
     }
   }
   return { route: root, extras, events: all_events };

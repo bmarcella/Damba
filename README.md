@@ -133,9 +133,9 @@ const createUser: BehaviorOf = (api?: DambaApi) => async (e) => {
 };
 
 export default createDambaService({
-  service: { name: "user", entity: User },
+  service: { name: "users", entity: User }, // mounted at /users
   behaviors: {
-    "POST@/users": {
+    "POST@/": {              // POST /api/users
       method: "POST",
       behavior: createUser,
       config: { validators: { body: CreateUserBody } },
@@ -144,7 +144,36 @@ export default createDambaService({
 });
 ```
 
-### 3. Connect the database
+### 3. Group services into a module
+
+A **module** is a named bundle of services. `Damba.start` takes a list of
+modules, so this is the object you hand to the framework (a service on its own
+is not enough).
+
+```ts
+// modules/user.ts
+import type { IModule } from "damba-v2";
+import userService from "../services/user";
+
+export const userModule: IModule = {
+  name: "user",
+  services: userService, // what createDambaService returned
+};
+```
+
+- `services` is a map **mount path → service**. `createDambaService` already
+  returns that map, keyed by the service name, so you can pass it as is. A
+  service named `"users"` is mounted at `/users`, and with
+  `path.basic = "/api"` its routes live under `/api/users`.
+- To group several services, merge their maps:
+  `services: { ...userService, ...billingService }`.
+- To protect every route of a service, put the middleware on the service
+  itself: `service: { name: "admin", middlewares: [requireAuth] }`. (The
+  `middleware` field of a module is declared in the type but is not applied by
+  the router today.)
+- You can use as many modules as you want: `modules: [userModule, adminModule]`.
+
+### 4. Connect the database
 
 `initOrm` is **your** function: it returns the `Database` object (`{ orm, dataSource }`)
 that Damba needs. `DambaTypeOrm` builds the TypeORM `DataSource` from the `DB_*`
@@ -204,7 +233,7 @@ DB_NAME=app
 SESSION_SECRET=change-me
 ```
 
-### 4. Build your AppConfig
+### 5. Build your AppConfig
 
 `AppConfig` describes the HTTP side of your app. This is the smallest complete
 configuration:
@@ -250,14 +279,14 @@ export const AppConfig = defineAppConfig<DataSource>({
 Optional blocks (`cors`, `socket`, `authorization`, `processes`, doc handlers)
 are described in the [subsystem guides](#documentation).
 
-### 5. Boot
+### 6. Boot
 
 ```ts
 // index.ts
 import "reflect-metadata";
 import Damba from "damba-v2";
 import { initOrm } from "./db";
-import userModule from "./services/user";
+import { userModule } from "./modules/user";
 import { AppConfig } from "./app.config";
 
 const db = await initOrm();

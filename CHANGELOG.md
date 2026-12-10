@@ -30,6 +30,9 @@ See [`docs/SECURITY_AUDIT.md`](./docs/SECURITY_AUDIT.md).
 - **Behavior keys written `"VERB@/path"` (the documented form) were mounted at
   the wrong URL** (`/api/users/POST` instead of `/api/users`): the verb was
   added twice. The verb prefix is now stripped before registration.
+- **Service names without a leading slash** (`name: "users"`) were never
+  reachable (Express needs `/users` as mount path); the mount path is now
+  normalized. `IModule` and `IServiceProvider` are exported from the root.
 - `QUEUE_SHARDS` has a single default (3) for listeners and `enqueue`; it was
   3 for listeners and 128 for producers, so jobs could target a shard with no
   listener.

@@ -26,7 +26,12 @@ import createWelcomeHandler, { createApiDocUi, createExtrasDocUi } from "./ui";
 
 export type { DRequest, DResponse, DNext } from "./service/http";
 export type { DEvent, DEventOf } from "./service/DEvent";
-export type { DExtras, ExtrasMap } from "./service/IServiceDamba";
+export type {
+  DExtras,
+  ExtrasMap,
+  IModule,
+  IServiceProvider,
+} from "./service/IServiceDamba";
 export type {
   BehaviorOf,
   BehaviorsChainOf,
