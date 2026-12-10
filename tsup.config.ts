@@ -11,7 +11,6 @@ export default defineConfig({
     "extras/**/*.ts",
     "helper/**/*.ts",
     "io/**/*.ts",
-    "mail/**/*.ts",
     "model/**/*.ts",
     "nats/**/*.ts",
     "policies/**/*.ts",

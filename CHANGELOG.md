@@ -24,8 +24,8 @@ See [`docs/SECURITY_AUDIT.md`](./docs/SECURITY_AUDIT.md).
 - `X-Powered-By` header disabled.
 - `synchronize` defaults to `false` when `NODE_ENV=production`.
 - `DambaIO.init` returns one instance per app; `DambaHttp` no longer logs
-  tokens and sends headers correctly; mail module is product-neutral and
-  `MailService.test(req, receiver)` takes the receiver.
+  tokens and sends headers correctly; the `mail/` folder is removed from the package (no
+  `damba-v2/mail` export, no `nodemailer` dependency); the framework never used it.
 - Fixed two stale imports that broke `npm run typecheck`.
 
 ### License

@@ -1,7 +1,7 @@
 # Security audit — damba-v2 2.0.0
 
 **Date:** 2026-12-10
-**Scope:** static read of the framework source (`index.ts`, `auth/`, `io/`, `service/`, `route/`, `config/`, `errors/`, `helper/`, `mail/`, `ui/`). Nothing was executed, no dependency audit (`npm audit`) was run, no penetration test was done.
+**Scope:** static read of the framework source (`index.ts`, `auth/`, `io/`, `service/`, `route/`, `config/`, `errors/`, `helper/`, `ui/`). Nothing was executed, no dependency audit (`npm audit`) was run, no penetration test was done.
 **Status:** findings written first, then the code fixes listed in [Remediation](#remediation) were applied the same day. The fixes are typechecked (`tsc --noEmit` passes) but **not yet covered by new tests**, and the existing suite has not been re-run.
 
 Severity: **High** = exploitable or unsafe by default, **Medium** = unsafe in common setups or a real bug, **Low** = hardening / hygiene.
@@ -21,7 +21,7 @@ Severity: **High** = exploitable or unsafe by default, **Medium** = unsafe in co
 | 9 | Medium | No security headers, rate limiting or CSRF protection |
 | 10 | Medium | `DambaHttp` logs bearer tokens and sends malformed requests |
 | 11 | Low | Auth error handling is inconsistent with the `DambaError` shapes |
-| 12 | Low | Personal e-mail address and app-specific branding in `mail/MailService.ts` |
+| 12 | Low | Personal e-mail address and app-specific branding in `mail/MailService.ts` (a reference example, not used by the framework) |
 | 13 | Low | Static singletons contradict the "no global state" claim |
 | 14 | Low | JWT algorithms are not pinned; sessions use the default in-memory store |
 
@@ -107,7 +107,7 @@ The framework sets no security headers (no `helmet`), does not disable `X-Powere
 | 9 | Partly fixed | `X-Powered-By` is disabled. Headers, rate limiting and CSRF remain the application's job. |
 | 10 | Fixed | `DambaHttp` no longer logs the token, returns its headers, and passes them in the right argument. |
 | 11 | Partly fixed | Expired tokens answer 401. Error shape is unchanged (`{ error }`). |
-| 12 | Fixed | Personal e-mail and product-specific text removed; `MailService.test` takes the receiver. |
+| 12 | Fixed | The `mail/` folder is no longer part of the package: it is untracked (git-ignored), not built, not exported, and `nodemailer` is no longer a dependency. |
 | 13 | Partly fixed | `DambaIO.init` returns a new instance per app. `DambaGoogleAuth` is still a singleton. |
 | 14 | Partly fixed | `synchronize` defaults to `false` when `NODE_ENV=production`. JWT algorithms are not pinned (the key may be asymmetric); `MemoryStore` remains the default session store. |
 

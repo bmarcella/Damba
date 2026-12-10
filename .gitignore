@@ -3,3 +3,6 @@ dist
 *.log
 *.tsbuildinfo
 .DS_Store
+
+# Local reference code, not part of the framework
+mail/

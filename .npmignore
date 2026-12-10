@@ -12,3 +12,5 @@ coverage
 *.tsbuildinfo
 **/*.test.ts
 **/*.spec.ts
+
+mail/

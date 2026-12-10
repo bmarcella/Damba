@@ -53,12 +53,6 @@
       "import": "./dist/extras/index.mjs",
       "require": "./dist/extras/index.cjs"
     },
-    "./mail": {
-      "source": "./mail/index.ts",
-      "types": "./dist/mail/index.d.ts",
-      "import": "./dist/mail/index.mjs",
-      "require": "./dist/mail/index.cjs"
-    },
     "./policies": {
       "source": "./policies/index.ts",
       "types": "./dist/policies/index.d.ts",
@@ -108,7 +102,6 @@
     "google-auth-library": "^10.4.0",
     "jsonwebtoken": "^9.0.2",
     "nats": "^2.29.3",
-    "nodemailer": "^6.10.0",
     "openai": "^4.83.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
@@ -133,7 +126,6 @@
     "@types/express-session": "^1.18.2",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^20.19.26",
-    "@types/nodemailer": "^6.4.17",
     "@types/passport": "^1.0.17",
     "@types/passport-google-oauth20": "^2.0.16",
     "@types/uuid": "^10.0.0",
