@@ -1,27 +1,51 @@
+<div align="center">
+
 # damba-v2
 
-An **AI-friendly**, schema-driven Express framework. Declare your entities and
-a service map once; Damba wires REST routes, validation, auth, docs, BullMQ
-queues, and Socket.io around them. Its flat, greppable conventions — no DSL
-magic — make every service easy for humans *and* AI coding agents to read,
-generate, and review.
+**A schema-driven Express framework for teams who ship APIs fast, and for the AI agents that help them.**
+
+[![npm](https://img.shields.io/npm/v/damba-v2.svg)](https://www.npmjs.com/package/damba-v2)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-339933.svg)](https://nodejs.org)
+[![TypeScript](https://img.shields.io/badge/types-included-3178C6.svg)](https://www.typescriptlang.org)
+
+</div>
+
+Declare your entities and a service map once. Damba wires REST routes,
+validation, authentication, API documentation, background queues and realtime
+events around them. Conventions are flat and explicit, with no hidden DSL, so
+every service is easy to read, review and generate, by people and by coding
+agents alike.
 
 ```
 Schemas / Entities  →  Services  →  Routes  →  Docs
 ```
 
-Damba ships:
+## Why Damba
 
-- **Auto-generated CRUD** from any TypeORM entity, with opt-in `before` /
-  `after` hooks.
-- **Behaviors** — typed factory functions with first-class request context.
-- **Policies** — composable authorization steps with stable JSON error shapes.
-- **Realtime** — Socket.io wrapped in the same tenant + correlation context
-  as your HTTP routes.
-- **Queues** — BullMQ producers + listeners sharing the request ALS context,
-  with built-in tenant sharding.
-- **Errors** — central `DambaError` hierarchy + standardized JSON responses.
-- **Docs** — generated API + Extras pages out of the box.
+| | |
+|---|---|
+| **Auto-generated CRUD** | Routes for any TypeORM entity, with opt-in `before` / `after` hooks. |
+| **Typed behaviors** | Factory functions with first-class request context and Zod-validated input. |
+| **Composable policies** | Authorization steps with stable, machine-readable JSON errors. |
+| **Realtime** | Socket.io running inside the same tenant and correlation context as HTTP. |
+| **Queues** | BullMQ producers and listeners sharing the request context, with built-in tenant sharding. |
+| **Consistent errors** | A central `DambaError` hierarchy and standardized JSON responses. |
+| **Living documentation** | API and Extras pages generated from the same declarations as your routes. |
+| **No global state** | Per-app registries, repository and sockets: isolated instances for tests and multi-app deployments. |
+
+## Requirements
+
+- Node.js 18 or later
+- Peer dependencies: `typeorm`, `bullmq`, `ioredis`, `socket.io`, `reflect-metadata` (and `pg` if you use PostgreSQL)
+
+Damba bundles `express`, `cors`, `body-parser` and `express-session`; you do not install or wire them yourself.
+
+## Installation
+
+```bash
+npm install damba-v2 typeorm reflect-metadata bullmq ioredis socket.io
+```
 
 ---
 
@@ -211,18 +235,13 @@ import { SocketRegistry, emitToUser } from "damba-v2/io/RegistrySocket";
 
 ---
 
-## Install
+## Contributing
 
-```bash
-npm install damba-v2
-```
-
-Peer dependencies: `typeorm`, `bullmq`, `socket.io`, `ioredis`. The framework
-bundles `express`, `cors`, `body-parser`, and `express-session` — you do not
-need to install or thread them yourself.
-
----
+Issues and pull requests are welcome at
+[github.com/bmarcella/Damba](https://github.com/bmarcella/Damba). Before
+opening a PR, run `npm run check` (typecheck, formatting and tests).
 
 ## License
 
-MIT
+Licensed under the [Apache License, Version 2.0](./LICENSE).
+Copyright 2026 NeuroBit Corp. See [NOTICE](./NOTICE).
