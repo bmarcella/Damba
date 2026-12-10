@@ -1,6 +1,6 @@
 <div align="center">
 
-# damba-v2
+# Damba Framework
 
 **A schema-driven Express framework to build secure, scalable APIs with AI.**
 
@@ -23,16 +23,16 @@ Schemas / Entities  →  Services  →  Routes  →  Docs
 
 ## Why Damba
 
-| | |
-|---|---|
-| **Auto-generated CRUD** | Routes for any TypeORM entity, with opt-in `before` / `after` hooks. |
-| **Typed behaviors** | Factory functions with first-class request context and Zod-validated input. |
-| **Composable policies** | Authorization steps with stable, machine-readable JSON errors. |
-| **Realtime** | Socket.io running inside the same tenant and correlation context as HTTP. |
-| **Queues** | BullMQ producers and listeners sharing the request context, with built-in tenant sharding. |
-| **Consistent errors** | A central `DambaError` hierarchy and standardized JSON responses. |
-| **Living documentation** | API and Extras pages generated from the same declarations as your routes. |
-| **No global state** | Per-app registries, repository and sockets: isolated instances for tests and multi-app deployments. |
+|                          |                                                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------- |
+| **Auto-generated CRUD**  | Routes for any TypeORM entity, with opt-in `before` / `after` hooks.                                |
+| **Typed behaviors**      | Factory functions with first-class request context and Zod-validated input.                         |
+| **Composable policies**  | Authorization steps with stable, machine-readable JSON errors.                                      |
+| **Realtime**             | Socket.io running inside the same tenant and correlation context as HTTP.                           |
+| **Queues**               | BullMQ producers and listeners sharing the request context, with built-in tenant sharding.          |
+| **Consistent errors**    | A central `DambaError` hierarchy and standardized JSON responses.                                   |
+| **Living documentation** | API and Extras pages generated from the same declarations as your routes.                           |
+| **No global state**      | Per-app registries, repository and sockets: isolated instances for tests and multi-app deployments. |
 
 ## Requirements
 
@@ -98,7 +98,7 @@ import { z } from "zod";
 import { User } from "../../entities/User";
 
 const CreateUserBody = z.object({
-  name:  z.string().min(1),
+  name: z.string().min(1),
   email: z.string().email(),
 });
 
@@ -152,7 +152,7 @@ export const initOrm = async <DS = DataSource>(
   if (!initPromise) {
     initPromise = (async (): Promise<Database<any>> => {
       const orm = DambaTypeOrm.get(DataSource, env, DBEntities, {
-        retries: 8,         // connection attempts at startup
+        retries: 8, // connection attempts at startup
         retryDelayMs: 1000, // grows with each attempt
         log: console.log,
       });
@@ -203,7 +203,12 @@ export const AppConfig = defineAppConfig<DataSource>({
     secret: process.env.SESSION_SECRET!,
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: "lax", secure: false, maxAge: 86_400_000 },
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: false,
+      maxAge: 86_400_000,
+    },
   },
   call: {
     // Runs on every request: exposes cross-service extras as `e.in.extras`.
@@ -287,13 +292,13 @@ deployments:
 ```ts
 const app = await Damba.start(params);
 
-app.registry;     // ServiceRegistry — names of mounted services
-app.sockets;      // SocketRegistry — addSocket / bindUser / bindRequest
-app.repository;   // DambaRepository — per-app, keyed on the DataSource
-app.database;     // { orm, dataSource }
-app.appConfig;    // resolved IAppConfig
+app.registry; // ServiceRegistry — names of mounted services
+app.sockets; // SocketRegistry — addSocket / bindUser / bindRequest
+app.repository; // DambaRepository — per-app, keyed on the DataSource
+app.database; // { orm, dataSource }
+app.appConfig; // resolved IAppConfig
 
-await app.shutdown({ timeoutMs: 10_000 });  // server + sockets + queues + DB
+await app.shutdown({ timeoutMs: 10_000 }); // server + sockets + queues + DB
 ```
 
 The static `Damba.start()` / `Damba.shutdown()` are sugar over a single
@@ -305,16 +310,18 @@ need isolation.
 ## Documentation
 
 ### Subsystem guides
-| Topic | File |
-|---|---|
-| Services — `createDambaService`, behaviors, extras, CRUD | [`service/README.md`](./service/README.md) |
-| Routes — `VERB@/path` keys, Zod validators, timeouts | [`route/README.md`](./route/README.md) |
+
+| Topic                                                       | File                                         |
+| ----------------------------------------------------------- | -------------------------------------------- |
+| Services — `createDambaService`, behaviors, extras, CRUD    | [`service/README.md`](./service/README.md)   |
+| Routes — `VERB@/path` keys, Zod validators, timeouts        | [`route/README.md`](./route/README.md)       |
 | Policies — `applyPolicies`, `policyMiddleware`, composition | [`policies/README.md`](./policies/README.md) |
-| Sockets — handshake, registry, request IDs | [`io/README.md`](./io/README.md) |
-| Queues — BullMQ wiring, sharding, ALS context | [`service/QUEUES.md`](./service/QUEUES.md) |
-| Database — `DambaRepository` API reference | [`dao/README.md`](./dao/README.md) |
+| Sockets — handshake, registry, request IDs                  | [`io/README.md`](./io/README.md)             |
+| Queues — BullMQ wiring, sharding, ALS context               | [`service/QUEUES.md`](./service/QUEUES.md)   |
+| Database — `DambaRepository` API reference                  | [`dao/README.md`](./dao/README.md)           |
 
 ### Recipes (copy-pasteable patterns)
+
 - [Pagination](./docs/recipes/pagination.md) — `DGetPage` and `QBGetPage`
 - [Soft delete](./docs/recipes/soft-delete.md) — `DSoftDelete` / `DRestore`
 - [Multi-tenant queries](./docs/recipes/multi-tenant.md) — `getKeyPrefixStrict` everywhere
@@ -322,6 +329,7 @@ need isolation.
 - [BullMQ worker](./docs/recipes/bullmq-worker.md) — separate-process consumer that restores tenant context
 
 ### Reference & internals
+
 - [`docs/plan/`](./docs/plan/) — phased roadmap to a 9/10 framework
 - [`docs/internal/`](./docs/internal/) — strategy + decision logs
 
@@ -332,7 +340,11 @@ need isolation.
 Most consumers use the root export, but every subsystem has a stable sub-path:
 
 ```ts
-import Damba, { defineAppConfig, type BehaviorOf, type DambaApi } from "damba-v2";
+import Damba, {
+  defineAppConfig,
+  type BehaviorOf,
+  type DambaApi,
+} from "damba-v2";
 
 import { NotFoundError, ValidationError } from "damba-v2/errors";
 import { DambaRepository } from "damba-v2/dao";
