@@ -34,6 +34,30 @@ Schemas / Entities  →  Services  →  Routes  →  Docs
 | **Living documentation** | API and Extras pages generated from the same declarations as your routes.                           |
 | **No global state**      | Per-app registries, repository and sockets: isolated instances for tests and multi-app deployments. |
 
+## Why "AI-friendly"
+
+A coding agent (or a new teammate) works best when the code is explicit,
+predictable and easy to search. Damba is designed around that, with concrete
+choices rather than a slogan:
+
+| Principle | What it looks like in Damba |
+|---|---|
+| **One declaration, one place** | A service lists its routes, validation and extras in a single object. Routes, validation and API docs are all generated from it, so an agent edits one spot instead of keeping three in sync. |
+| **Greppable routes** | Every route is a plain string key such as `"POST@/users"`. Searching for it finds every place that registers it. No decorators, no string-built paths, no hidden routing table. |
+| **No DSL magic** | Behaviors are ordinary async functions `(api) => async (e) => ...`. There is nothing to learn beyond TypeScript and Express. |
+| **One event object** | Handlers receive a single `e` (`e.in`, `e.out`, `e.go`) instead of `(req, res, next)`, so every behavior has the same shape and is easy to generate and review. |
+| **Typed, validated input** | Zod schemas declared next to the route validate body, params and query. The input the handler sees is already parsed, so generated code does not need defensive checks. |
+| **Stable error shapes** | Errors come from a small `DambaError` hierarchy and are answered as `{ ok: false, code, message }`. An agent can raise `NotFoundError` without inventing a response format. |
+| **Typed environment access** | `api.env.must("KEY")` and friends replace scattered `process.env.X!` reads, and every variable Damba itself uses is [documented in one table](#environment-variables). |
+| **No hidden global state** | Registries, repository and sockets belong to the app instance, so code is easier to reason about and to test in isolation. |
+| **Copy-pasteable guidance** | Each subsystem has a short README, and [`docs/recipes/`](./docs/recipes/) holds ready patterns (pagination, soft delete, multi-tenant queries, sockets, workers). |
+| **A guide for agents** | [`CLAUDE.md`](./CLAUDE.md) summarizes commands, architecture and gotchas for AI coding tools working in this repository. |
+
+None of this replaces review: generated code still needs tests and a security
+check (see [Production readiness](#production-readiness)). The goal is that an
+agent gets the structure right the first time, and that a human can verify it
+quickly.
+
 ## Requirements
 
 - Node.js 18 or later
