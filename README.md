@@ -2,7 +2,7 @@
 
 # damba-v2
 
-**A schema-driven Express framework for teams who ship APIs fast, and for the AI agents that help them.**
+**A schema-driven Express framework to build secure, scalable APIs with AI.**
 
 [![npm](https://img.shields.io/npm/v/damba-v2.svg)](https://www.npmjs.com/package/damba-v2)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
@@ -46,6 +46,30 @@ Damba bundles `express`, `cors`, `body-parser` and `express-session`; you do not
 ```bash
 npm install damba-v2 typeorm reflect-metadata bullmq ioredis socket.io
 ```
+
+---
+
+## Production readiness
+
+Damba is built for teams that want to ship secure, scalable APIs, and it is
+still maturing (2.0 is in active development). Here is where it stands.
+
+**Available today**
+
+- Authorization through composable policies, with stable JSON error shapes
+- Zod validation on request bodies and parameters
+- Tenant and correlation context shared by HTTP, Socket.io and BullMQ jobs
+- Tenant sharding for queues, and a per-app (non-global) registry for isolated instances
+- Graceful shutdown covering the HTTP server, sockets, queues and database
+
+**In progress**
+
+- A security guide (hardening checklist, recommended middleware, secret handling)
+- Broader automated test coverage
+- Published benchmarks and load-testing guidance
+
+Review your own security and capacity requirements before going to production,
+and please [report any issue](https://github.com/bmarcella/Damba/issues) you find.
 
 ---
 
