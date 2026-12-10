@@ -32,6 +32,7 @@ import {
   getQueueEvents,
   QCtor,
   shardQueueName,
+  queueShardCount,
   RedisConnectionFactory,
 } from "./QueuesBull";
 import { DambaRepository } from "../dao";
@@ -310,7 +311,7 @@ export const DambaMakeApi = <
       );
     }
 
-    const SHARDS = Number(process.env.QUEUE_SHARDS ?? 3);
+    const SHARDS = queueShardCount();
 
     for (const [baseName, cfg] of Object.entries(queues)) {
       const handlers = cfg?.events;
@@ -457,7 +458,7 @@ export const createBehaviors = <
     const shardName = shardQueueName(
       baseName,
       tenantId,
-      Number(process.env.QUEUE_SHARDS ?? 128),
+      queueShardCount(),
     );
 
     const q = queue<typeof Queue>(shardName) as any;

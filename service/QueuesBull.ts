@@ -18,6 +18,18 @@ type BullConn = any; // ioredis instance or compatible
 // -----------------------------------------------------------------------------
 // Sharding helpers (optional)
 // -----------------------------------------------------------------------------
+/** Shards per queue when `QUEUE_SHARDS` is not set. Producers and listeners must agree. */
+export const DEFAULT_QUEUE_SHARDS = 3;
+
+/**
+ * Number of shards per queue, read from `QUEUE_SHARDS` (a positive integer).
+ * Used by both listeners and `enqueue`, so they always agree.
+ */
+export function queueShardCount(): number {
+  const n = Number.parseInt(process.env["QUEUE_SHARDS"] ?? "", 10);
+  return Number.isInteger(n) && n > 0 ? n : DEFAULT_QUEUE_SHARDS;
+}
+
 export function shardForTenant(tenantId: string, shardCount = 128) {
   const h = crypto.createHash("sha1").update(tenantId).digest();
   const n = h.readUInt32BE(0);

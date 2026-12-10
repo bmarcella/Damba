@@ -254,6 +254,65 @@ you by setting `databaseConfig: { initOrm }` in the config instead of passing
 
 ---
 
+## Environment variables
+
+Damba loads your `.env` file automatically (variables already set in the
+environment, Docker or CI take precedence). Read them from your own code with
+`api.env` (`get`, `getOr`, `must`, `bool`, `int`, `all`).
+
+**Required when you use the feature**
+
+| Variable | Used by | Notes |
+|---|---|---|
+| `DB_TYPE` | `DambaTypeOrm` | TypeORM driver, for example `postgres`, `mysql` |
+| `DB_HOST` | `DambaTypeOrm` | Database host |
+| `DB_PORT` | `DambaTypeOrm` | Must be numeric |
+| `DB_USER` | `DambaTypeOrm` | Database user |
+| `DB_PASSWORD` | `DambaTypeOrm` | Database password |
+| `DB_NAME` | `DambaTypeOrm` | Database name |
+
+All six are mandatory: a missing or empty value throws `Missing required env var: <NAME>` at startup.
+They are read from the environment, not from the `env` object you pass to `DambaTypeOrm.get`.
+
+**Only for Google sign-in** (read by `DambaGoogleAuth` from the object you give it, usually `process.env`)
+
+| Variable | Notes |
+|---|---|
+| `GOOGLE_CLIENT_ID` | OAuth client id |
+| `GOOGLE_CLIENT_SECRET` | OAuth client secret |
+| `GOOGLE_REDIRECT_URI` | Recommended for the Google popup flow |
+
+**Optional**
+
+| Variable | Default | Effect |
+|---|---|---|
+| `NODE_ENV` | unset | `production` turns off the default documentation UIs (`/api/docs`, `/extras/docs`), sets TypeORM `synchronize` to `false`, and silences registry warnings |
+| `QUEUE_SHARDS` | `3` | Number of shards per queue (positive integer). Listeners and `enqueue` read the same value; if you run producers and workers as separate processes, give both the same one |
+| `DAMBA_QUIET` | unset | `true` silences the service-registry warning (outside production) |
+| `APP_NAME` | `Damba API` | Title of the default welcome page |
+| `APP_VERSION` | `2` | Version shown on the default welcome page |
+
+**Not read by Damba, but used in the examples**
+
+`PORT` and `SESSION_SECRET` are plain values you pass in `AppConfig`; use any
+names you like. Redis has no variable either: you give BullMQ a
+`redisConnectionFactory` (see [`service/QUEUES.md`](./service/QUEUES.md)).
+
+A minimal `.env`:
+
+```ini
+NODE_ENV=development
+DB_TYPE=postgres
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=app
+DB_PASSWORD=secret
+DB_NAME=app
+SESSION_SECRET=change-me
+```
+
+---
+
 ## Inside a behavior
 
 The `DambaApi` parameter is the framework's per-service toolkit:
