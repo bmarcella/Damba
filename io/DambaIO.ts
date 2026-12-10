@@ -37,8 +37,26 @@ export class DambaIOApp<IO = any> {
           disconnect: () => void;
         }
       ) => {
-        const { tenantId, correlationId, userId, token } =
-          socket.handshake.auth || {};
+        // `userId` and `tenantId` sent by the client are NOT trusted: they come
+        // only from `socketConfig.authenticate`, which must verify the token.
+        const { correlationId, token } = socket.handshake.auth || {};
+        let tenantId: string | undefined;
+        let userId: string | undefined;
+        if (this.socketConfig.authenticate) {
+          let identity: { userId?: string; tenantId?: string } | undefined;
+          try {
+            identity = await this.socketConfig.authenticate(socket);
+          } catch (err) {
+            logErr(`Socket -> ${socket.id} : authenticate threw`, err);
+          }
+          if (!identity) {
+            logErr(`Socket -> ${socket.id} : Authentication rejected — disconnecting`);
+            socket.disconnect();
+            return;
+          }
+          tenantId = identity.tenantId;
+          userId = identity.userId;
+        }
 
         // Store base identity on socket (userId is kept separately)
         socket.data.tenantId = tenantId ?? "default";
@@ -92,7 +110,9 @@ export class DambaIOApp<IO = any> {
                   callback_data = () => {};
                 }
                 if (!payload_data.token && !socket_data.data.token) {
-                  throw new Error("No token provided");
+                  logErr(`Socket -> ${socket.id} : No token provided`);
+                  _callback?.({ ok: false, event, error: "no_token" });
+                  return;
                 } else {
                   logOk(`Socket -> ${socket.id} : Token provided ✓`);
                 }
@@ -247,16 +267,12 @@ export class DambaIOApp<IO = any> {
 }
 
 export class DambaIO {
-  private static _dio: DambaIOApp;
-
+  /** Creates a new Socket.io wrapper. One per app: nothing is shared between instances. */
   public static init<IO>(
     socket: IO,
     socketConfig: SocketConfig,
     oauth2Google: any
   ): DambaIOApp<IO> {
-    if (!this._dio) {
-      this._dio = new DambaIOApp<IO>(socket, socketConfig, oauth2Google);
-    }
-    return this._dio as DambaIOApp<IO>;
+    return new DambaIOApp<IO>(socket, socketConfig, oauth2Google);
   }
 }

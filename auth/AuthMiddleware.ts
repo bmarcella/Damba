@@ -2,8 +2,6 @@ import { DEvent } from "../service/DEvent";
 import { ErrorMessage } from "../helper/ErrorMessage";
 import { JwtPayload } from "./IAuth";
 
-export const secretKeyCommon = "08V5J1vven";
-
 export const CheckTokenForDamba = (jwt: any, token: string, key: string): any => {
   try {
     const payload = getPayload(jwt, token, key);
@@ -118,10 +116,8 @@ const protect = <T extends DEvent>(
 
       return res.status(403).send({ error: ErrorMessage.NOT_ATHORIZED });
     } catch (err: any) {
-      console.log(err);
-
       if (err instanceof jwt.TokenExpiredError) {
-        return res.status(403).send({ error: ErrorMessage.TOKEN_EXPIRED });
+        return res.status(401).send({ error: ErrorMessage.TOKEN_EXPIRED });
       }
       if (err instanceof jwt.JsonWebTokenError) {
         return res.status(401).send({ error: ErrorMessage.INVALID_TOKEN });
@@ -139,7 +135,7 @@ export const GenTokenJwt = (
   jwt: any,
   payload: any,
   PK: string,
-  ex: string = (3600 * 24 * 31).toString()
+  ex: string | number = 3600 * 24 * 31 // seconds (a bare numeric string would be read as milliseconds)
 ): string => {
   return jwt.sign(payload, PK, { expiresIn: ex });
 };

@@ -4,7 +4,7 @@ import {
 } from './Sender';
 
 const MailService = {
-  name: "Memploi",
+  name: "Damba",
   newUser : async (receiver: string, text: string,  req : any) => {
     try {
       const m = new Sender(MailService.name, req.mail);
@@ -15,9 +15,9 @@ const MailService = {
     }
   
   },
-  test : async ( req : any) => {
+  test : async ( req : any, receiver: string) => {
     const m = new Sender(MailService.name, req.mail);
-    m.config("bmarcella91@gmail.com", Subject.NEW_USER, "Yes, the script should work on your local machine as long as you have the necessary packages installed and the correct configuration settings." );
+    m.config(receiver, Subject.NEW_USER, "Test message: your mail configuration works." );
     return await m.exec();
    },
 
@@ -29,7 +29,7 @@ const MailService = {
       ${data.code}\n
       Si vous n'avez pas demandé la réinitialisation du mot de passe, veuillez ignorer cet e-mail.\n
       Cordialement,\n
-      L'équipe Monkata Services`;
+      L'équipe`;
   
       m.config(data.email, Subject.FORGET_PASSWORD, message );
       return await m.exec();
@@ -44,7 +44,7 @@ const MailService = {
     const m = new Sender(MailService.name, req.mail);
     const message = `Bonjour ${data.firstName}\n
     Nous avons réinitialisé de votre mot de passe. \n
-    L'équipe Monkata Services`;
+    L'équipe`;
     m.config(data.email, Subject.FORGET_PASSWORD, message );
     return await m.exec();
     } catch (error) {

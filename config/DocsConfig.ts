@@ -31,6 +31,10 @@ export interface DocsHandlers {
  * `call` builds the Express handler given the active config + the doc payload.
  */
 export interface DocsUiMount<TAppConfig = any, TPayload = any> {
+  /**
+   * Reserved: documentation UIs are NOT protected by this flag today. Serve
+   * them behind your own auth middleware, or leave them unmounted in production.
+   */
   isSecure: boolean | false;
   path?: string;
   call?: (appConfig: TAppConfig, payload: TPayload) => any;

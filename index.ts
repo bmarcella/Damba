@@ -185,8 +185,15 @@ export class DambaApp<
   ) {
     const { AppConfig, queue } = params;
 
+    this.app.disable("x-powered-by");
+
     if (AppConfig.cors?.corsOptions) {
-      this.app.use(corsMw(AppConfig.cors.corsOptions as any));
+      // `CorsConfig` exposes the allowlist as `checkOrigin`; the `cors` package
+      // reads it as `origin`.
+      const { checkOrigin, ...rest } = AppConfig.cors.corsOptions as any;
+      this.app.use(
+        corsMw({ ...rest, ...(checkOrigin ? { origin: checkOrigin } : {}) })
+      );
     }
 
     if (AppConfig.json) {
@@ -359,12 +366,19 @@ export default class Damba {
         params.AppConfig.call.welcome = createWelcomeHandler;
       }
 
+      // The documentation UIs list every route, so they are mounted by default
+      // only outside production. Configure `call.apiDocUi` / `call.extrasDocUi`
+      // explicitly to serve them in production.
+      const isProduction = process.env["NODE_ENV"] === "production";
+
       if (!params.AppConfig.call?.apiDocUi) {
-        params.AppConfig.call.apiDocUi = {
-          isSecure: false,
-          call: createApiDocUi,
-          path: "/api/docs",
-        };
+        if (!isProduction) {
+          params.AppConfig.call.apiDocUi = {
+            isSecure: false,
+            call: createApiDocUi,
+            path: "/api/docs",
+          };
+        }
       } else {
         params.AppConfig.call.apiDocUi = {
           isSecure: params.AppConfig.call.apiDocUi.isSecure,
@@ -374,11 +388,13 @@ export default class Damba {
       }
       
       if (!params.AppConfig.call?.extrasDocUi) {
-        params.AppConfig.call.extrasDocUi = {
-          isSecure: false,
-          call: createExtrasDocUi,
-          path: "/extras/docs",
-        };
+        if (!isProduction) {
+          params.AppConfig.call.extrasDocUi = {
+            isSecure: false,
+            call: createExtrasDocUi,
+            path: "/extras/docs",
+          };
+        }
       } else {
         params.AppConfig.call.extrasDocUi = {
           isSecure: params.AppConfig.call.extrasDocUi.isSecure,

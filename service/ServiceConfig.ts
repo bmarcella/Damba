@@ -37,47 +37,28 @@ export interface ServiceConfig<REQ = Request, RES = Response, NEXT = NextFunctio
   };
 }
 
-export const DefaultDCrudValues = {
-  delete: {
-    path: "",
-    active: true,
-    middlewares: [],
-    before: [],
-    after: [],
-  },
-  post: {
-    path: "",
-    active: true,
-    middlewares: [],
-    before: [],
-    after: [],
-  },
-  get: {
-    path: "",
-    active: true,
-    middlewares: [],
-    before: [],
-    after: [],
-  },
-  all: {
-    path: "",
-    active: true,
-    middlewares: [],
-    before: [],
-    after: [],
-  },
-  patch: {
-    path: "",
-    active: true,
-    middlewares: [],
-    before: [],
-    after: [],
-  },
-  put: {
-    path: "",
-    active: true,
-    middlewares: [],
-    before: [],
-    after: [],
-  },
-};
+const crudActions = (active: boolean) => ({
+  delete: { path: "", active, middlewares: [], before: [], after: [] },
+  post: { path: "", active, middlewares: [], before: [], after: [] },
+  get: { path: "", active, middlewares: [], before: [], after: [] },
+  all: { path: "", active, middlewares: [], before: [], after: [] },
+  patch: { path: "", active, middlewares: [], before: [], after: [] },
+  put: { path: "", active, middlewares: [], before: [], after: [] },
+});
+
+/**
+ * Default CRUD configuration: **every action is disabled**. Auto-generated
+ * routes have no authentication of their own, so exposing an entity must be a
+ * deliberate choice. Enable the actions you need, and protect them with
+ * `middlewares` (for example `authorize(...)`).
+ */
+export const DefaultDCrudValues = crudActions(false);
+
+/**
+ * Every CRUD action enabled with empty hooks and no middleware. Spread it and
+ * add `middlewares` to each action you expose.
+ *
+ * @example
+ * crud: { ...EnabledDCrudValues, all: { ...EnabledDCrudValues.all, middlewares: [authorize(...)] } }
+ */
+export const EnabledDCrudValues = crudActions(true);

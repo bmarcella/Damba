@@ -391,8 +391,26 @@ If you're adding a new public symbol: prefix only when leaving it un-prefixed
 would shadow an Express, TypeORM, or DOM type. Don't sprinkle `D` on
 everything for "consistency" — the noise hurts more than it helps.
 
-`DefaultDCrudValues` (exported from `service/ServiceConfig`) enables every
-action with empty hooks — handy as a starting point.
+Auto-generated CRUD routes are **disabled by default** because they carry no
+authentication of their own. `DefaultDCrudValues` (exported from
+`service/ServiceConfig`) has every action turned off; `EnabledDCrudValues`
+turns every action on with empty hooks. Enable only what you need and protect
+each action with `middlewares`:
+
+```ts
+import { EnabledDCrudValues } from "damba-v2/service/ServiceConfig";
+
+config: {
+  id_name: "id",
+  crud_path: "/users",
+  crud: {
+    ...EnabledDCrudValues,
+    all: { ...EnabledDCrudValues.all, middlewares: [requireAuth] },
+    get: { ...EnabledDCrudValues.get, middlewares: [requireAuth] },
+    post: { ...EnabledDCrudValues.post, active: false }, // keep off
+  },
+},
+```
 
 ---
 

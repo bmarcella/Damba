@@ -1,4 +1,4 @@
-import { mustEnv } from "../../v2/config/ConfigHelper";
+import { mustEnv } from "../config/ConfigHelper";
 import { DBEnv } from "./IDb";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -9,7 +9,9 @@ export function AppDataSource(
   DT: new (...args: any[]) => any,
   p: DBEnv,
   entities: any[],
-  synchronize = true,
+  // Schema auto-sync is convenient in development but can alter or drop tables
+  // on a live database, so it is off when NODE_ENV=production.
+  synchronize = process.env["NODE_ENV"] !== "production",
   logging = false,
   subscribers: any[] = [],
   migrations: any[] = [],

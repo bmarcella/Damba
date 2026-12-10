@@ -2,7 +2,7 @@ import { Mail } from ".";
 
 export enum Subject {
   NEW_USER = "Bienvenue",
-  FORGET_PASSWORD = "Réinitialisez votre mot de passe de Memploi.com",
+  FORGET_PASSWORD = "Réinitialisez votre mot de passe",
 }
 
 export class Sender {

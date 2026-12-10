@@ -4,6 +4,36 @@ All notable changes to `damba-v2`.
 
 ## 2.0.0 — Unreleased
 
+> Release status: see [`docs/RELEASE_2.0_CHECKLIST.md`](./docs/RELEASE_2.0_CHECKLIST.md).
+> A security review of this version is in [`docs/SECURITY_AUDIT.md`](./docs/SECURITY_AUDIT.md);
+> its high-severity findings must be closed or accepted before publishing.
+
+### Security (breaking)
+
+See [`docs/SECURITY_AUDIT.md`](./docs/SECURITY_AUDIT.md).
+
+- **CRUD routes are off by default.** `DefaultDCrudValues` disables every
+  action; use the new `EnabledDCrudValues` and add `middlewares` to expose them.
+- **Sockets:** `userId` / `tenantId` from the client handshake are ignored. Set
+  `socket.authenticate` in `AppConfig` to verify the token and supply them.
+- **Removed `secretKeyCommon`** from `auth/AuthMiddleware`.
+- `GenTokenJwt` default lifetime is now really 31 days (it was read as
+  milliseconds); `ex` accepts `string | number`. Expired tokens answer 401.
+- `CorsConfig.corsOptions.checkOrigin` is now applied (as `origin`).
+- Docs UIs are not mounted by default when `NODE_ENV=production`.
+- `X-Powered-By` header disabled.
+- `synchronize` defaults to `false` when `NODE_ENV=production`.
+- `DambaIO.init` returns one instance per app; `DambaHttp` no longer logs
+  tokens and sends headers correctly; mail module is product-neutral and
+  `MailService.test(req, receiver)` takes the receiver.
+- Fixed two stale imports that broke `npm run typecheck`.
+
+### License
+
+- **Relicensed from MIT to Apache-2.0.** `LICENSE` now contains the Apache
+  License 2.0 text and a `NOTICE` file is shipped with the package. Versions
+  published earlier remain under MIT.
+
 The 9/10 push: type safety, de-static, config decomposition, batteries-included
 boot, full documentation set, lowercase folder hygiene.
 

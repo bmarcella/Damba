@@ -1,4 +1,4 @@
-import { Http } from "../../v2/service/IServiceDamba";
+import { Http } from "../service/IServiceDamba";
 import { DambaEnvironmentType } from "./env";
 
 export type Behavior = {

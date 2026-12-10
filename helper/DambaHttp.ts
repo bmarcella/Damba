@@ -8,11 +8,8 @@ export class DambaHttp {
   ) {
     this.token = token || "";
   }
-  private getHeaders(secure: boolean) {
-    const h = secure
-      ? { authorization: `Bearer ${this.token}` }
-      : {};
-    console.log(h);
+  private getHeaders(secure: boolean): Record<string, string> {
+    return secure ? { authorization: `Bearer ${this.token}` } : {};
   }
 
   public async get(
@@ -40,12 +37,9 @@ export class DambaHttp {
   }
 
   public async postSec(tokenEndpoint: string, data: any): Promise<any> {
-    const response = await this.axios.post(
-      tokenEndpoint,
-      data,
-      { headers: { authorization: `Bearer ${this.token}` } },
-      data,
-    );
+    const response = await this.axios.post(tokenEndpoint, data, {
+      headers: { authorization: `Bearer ${this.token}` },
+    });
     return response.data;
   }
 
@@ -54,7 +48,9 @@ export class DambaHttp {
     data: any,
     _secure: boolean = false,
   ): Promise<any> {
-    const response = await this.axios.post(tokenEndpoint, data);
+    const response = await this.axios.post(tokenEndpoint, data, {
+      headers: this.getHeaders(_secure),
+    });
     return response.data;
   }
 
@@ -84,11 +80,9 @@ export class DambaHttp {
     data: any,
     secure: boolean = false,
   ): Promise<any> {
-    const response = await this.axios.patch(
-      tokenEndpoint,
-      { headers: this.getHeaders(secure) },
-      data,
-    );
+    const response = await this.axios.patch(tokenEndpoint, data, {
+      headers: this.getHeaders(secure),
+    });
     return response.data;
   }
 
@@ -97,11 +91,9 @@ export class DambaHttp {
     data: any,
     secure: boolean = false,
   ): Promise<any> {
-    const response = await this.axios.put(
-      tokenEndpoint,
-      { headers: this.getHeaders(secure) },
-      data,
-    );
+    const response = await this.axios.put(tokenEndpoint, data, {
+      headers: this.getHeaders(secure),
+    });
     return response.data;
   }
 }
