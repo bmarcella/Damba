@@ -1,4 +1,4 @@
-# Release 2.0.0 checklist
+# Release 3.0.0 checklist (file name kept from the 2.0 plan)
 
 Status as of 2026-12-10. Tick items as they are done; publish only when every **Blocker** is closed.
 

@@ -2,7 +2,7 @@
 
 All notable changes to `damba-v2`.
 
-## 2.0.0 — Unreleased
+## 3.0.0 — 2026-12-10
 
 > Release status: see [`docs/RELEASE_2.0_CHECKLIST.md`](./docs/RELEASE_2.0_CHECKLIST.md).
 > A security review of this version is in [`docs/SECURITY_AUDIT.md`](./docs/SECURITY_AUDIT.md);
