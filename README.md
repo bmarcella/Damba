@@ -120,7 +120,70 @@ export default createDambaService({
 });
 ```
 
-### 3. Build your AppConfig + boot
+### 3. Connect the database
+
+`initOrm` is **your** function: it returns the `Database` object (`{ orm, dataSource }`)
+that Damba needs. `DambaTypeOrm` builds the TypeORM `DataSource` from the `DB_*`
+variables in your `.env`, retries the connection at startup, and closes it on shutdown.
+
+```ts
+// db.ts
+import "reflect-metadata";
+import { DataSource } from "typeorm";
+import { DambaTypeOrm } from "damba-v2/dao/DambaDb";
+import type { DBEnv } from "damba-v2/dao/IDb";
+import type { Database } from "damba-v2/config/IAppConfig";
+import { User } from "./entities/User";
+
+// Register every entity of your app here.
+export const DBEntities = [User];
+
+let instance: Database<any> | null = null;
+let initPromise: Promise<Database<any>> | null = null;
+
+// Connection settings come from the environment:
+// DB_TYPE, DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
+export const initOrm = async <DS = DataSource>(
+  env: DBEnv = process.env as DBEnv
+): Promise<Database<DS>> => {
+  if (instance) return instance as Database<DS>;
+
+  // Memoized: concurrent callers share one connection attempt.
+  if (!initPromise) {
+    initPromise = (async (): Promise<Database<any>> => {
+      const orm = DambaTypeOrm.get(DataSource, env, DBEntities, {
+        retries: 8,         // connection attempts at startup
+        retryDelayMs: 1000, // grows with each attempt
+        log: console.log,
+      });
+
+      const dataSource = (await orm.init()) as DataSource;
+      orm.enableProcessSignalHandlers(); // close the DB on SIGINT / SIGTERM
+
+      instance = { orm, dataSource };
+      return instance;
+    })();
+  }
+
+  return initPromise as Promise<Database<DS>>;
+};
+```
+
+```ini
+# .env
+DB_TYPE=postgres
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=app
+DB_PASSWORD=secret
+DB_NAME=app
+SESSION_SECRET=change-me
+```
+
+### 4. Build your AppConfig
+
+`AppConfig` describes the HTTP side of your app. This is the smallest complete
+configuration:
 
 ```ts
 // app.config.ts
@@ -132,15 +195,35 @@ export const AppConfig = defineAppConfig<DataSource>({
   port: process.env.PORT ?? "3000",
   logRoute: true,
   version: 1,
-  cors: corsConfig,
-  path: { basic: "/api", docs: { api: "/api/docs/json" }, cicd: {} },
+  path: { basic: "/api", docs: {}, cicd: {} }, // all routes are mounted under /api
   json: { limit: "5mb", type: "application/json" },
   urlencoded: { limit: "5mb", extended: true },
-  session: sessionConfig,
-  call: { ...helperBlock, ...lifecycleBlock, ...docsHandlers, ...docsUi },
-  socket: socketConfig,
+  session: {
+    name: "sid",
+    secret: process.env.SESSION_SECRET!,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: "lax", secure: false, maxAge: 86_400_000 },
+  },
+  call: {
+    // Runs on every request: exposes cross-service extras as `e.in.extras`.
+    helper: (extras) => (req, _res, next) => {
+      req.extras = extras;
+      next();
+    },
+    // The server only starts listening when `launch` is defined.
+    launch: () => console.log("my-app is listening"),
+    shutdown: ({ name }) => console.log(`${name} stopped`),
+  },
 });
+```
 
+Optional blocks (`cors`, `socket`, `authorization`, `processes`, doc handlers)
+are described in the [subsystem guides](#documentation).
+
+### 5. Boot
+
+```ts
 // index.ts
 import "reflect-metadata";
 import Damba from "damba-v2";
@@ -149,18 +232,20 @@ import userModule from "./services/user";
 import { AppConfig } from "./app.config";
 
 const db = await initOrm();
+
 await Damba.start({
   modules: [userModule],
   AppConfig,
   db,
-  googleAuth: oauth2Google,
-  queue: { tenant: "x-tenant", correlation: "x-correlation-id" },
 });
 ```
 
-That's it. Visit `http://localhost:3000/api/docs` to see the generated API
-documentation. The `.env` file is loaded automatically — no `dotenv` boilerplate
-on your end.
+Visit `http://localhost:3000/api/docs` to see the generated API documentation.
+The `.env` file is loaded automatically, no `dotenv` boilerplate needed.
+
+Using the same `AppConfig`, you can also let Damba create the connection for
+you by setting `databaseConfig: { initOrm }` in the config instead of passing
+`db` to `Damba.start`.
 
 ---
 
