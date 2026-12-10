@@ -27,6 +27,12 @@ See [`docs/SECURITY_AUDIT.md`](./docs/SECURITY_AUDIT.md).
   tokens and sends headers correctly; the `mail/` folder is removed from the package (no
   `damba-v2/mail` export, no `nodemailer` dependency); the framework never used it.
 - Fixed two stale imports that broke `npm run typecheck`.
+- **Behavior keys written `"VERB@/path"` (the documented form) were mounted at
+  the wrong URL** (`/api/users/POST` instead of `/api/users`): the verb was
+  added twice. The verb prefix is now stripped before registration.
+- `QUEUE_SHARDS` has a single default (3) for listeners and `enqueue`; it was
+  3 for listeners and 128 for producers, so jobs could target a shard with no
+  listener.
 
 ### License
 

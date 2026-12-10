@@ -74,6 +74,31 @@ describe("route validation", () => {
     expect(res.body.where).toBe("body");
   });
 
+  it("mounts a route at its own path, not under the verb name", async () => {
+    const app = makeApp().app;
+    const wrong = await request(app).post("/api/echo/POST").send({ name: "ada" });
+    expect(wrong.status).toBe(404);
+  });
+
+  it("accepts behavior keys without the VERB@ prefix", async () => {
+    const plain = createDambaService({
+      service: { name: "plain" },
+      behaviors: {
+        "/ping": {
+          method: "GET",
+          behavior: () => async (e: any) => e.out.json({ pong: true }),
+        },
+      },
+    } as any);
+    const app = new DambaApp({
+      modules: [{ name: "plain", services: plain }],
+      AppConfig: appConfig(),
+    });
+    const res = await request(app.app).get("/api/plain/ping");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ pong: true });
+  });
+
   it("answers unknown routes with the JSON 404 shape", async () => {
     const res = await request(makeApp().app).get("/api/nothing");
     expect(res.status).toBe(404);

@@ -248,7 +248,11 @@ export const DambaMakeApi = <
   rootExtras?: Extras<DambaApi<any, REQ, RES, NEXT>>,
 ): IServiceProvider<REQ, RES, NEXT> => {
   if (behaviors) {
-    for (const [path, chains] of Object.entries(behaviors)) {
+    for (const [key, chains] of Object.entries(behaviors)) {
+      // Keys are written "VERB@/path" (the documented convention) but the
+      // `D<Verb>` helpers add the verb themselves: strip it, or the route is
+      // registered as "POST@POST@/path" and mounted at the wrong URL.
+      const path = key.replace(/^[A-Za-z]+@/, "");
       const lchains = Array.isArray(chains) ? chains : [chains];
       for (let chain of lchains) {
         const handler = chain.behavior(api);
